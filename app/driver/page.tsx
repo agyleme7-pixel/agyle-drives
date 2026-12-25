@@ -93,7 +93,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
               <div className="driver-pending-top"><div><strong>{item.customer_name || "Customer"}</strong><small>{item.delivery_number}</small></div><span className={"dashboard-status status-" + item.status}>{statusLabel[item.status] || item.status}</span></div>
               <div className="driver-pending-meta"><span>Invoice <b>{item.invoice_number || "—"}</b></span><span>Phone <b>{item.customer_phone || "—"}</b></span></div>
               <p>{item.delivery_address}{[item.area,item.city].filter(Boolean).length ? " · " + [item.area,item.city].filter(Boolean).join(", ") : ""}</p>
-              <a href="#driver-tab-deliveries" onClick={(event) => { event.preventDefault(); document.getElementById("driver-tab-deliveries")?.click(); }}>Open delivery details →</a>
+              <a href="/driver">Open delivery details →</a>
             </article>
           ))}
         </div>}
