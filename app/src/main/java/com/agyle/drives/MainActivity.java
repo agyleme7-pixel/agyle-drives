@@ -16,7 +16,6 @@ import android.webkit.WebResourceRequest;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.graphics.Bitmap;
-import androidx.annotation.Nullable;
 
 public class MainActivity extends Activity {
     private static final int LOCATION_PERMISSION = 701;
@@ -95,7 +94,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER && fileCallback != null) {
             Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
