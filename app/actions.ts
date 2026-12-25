@@ -103,3 +103,104 @@ export async function createCustomer(formData: FormData) {
   revalidatePath("/");
   redirect("/customers?success=Customer%20added%20successfully");
 }
+
+import { randomUUID } from "node:crypto";
+
+const deliveryStatuses = ["pending", "assigned", "picked_up", "in_transit", "delivered", "failed", "cancelled", "rescheduled"] as const;
+type DeliveryStatus = (typeof deliveryStatuses)[number];
+
+export async function createDelivery(formData: FormData) {
+  const { supabase, userId } = await requireAdmin();
+  const customer_id = String(formData.get("customer_id") ?? "").trim() || null;
+  const assigned_driver_id = String(formData.get("assigned_driver_id") ?? "").trim() || null;
+  const vehicle_id = String(formData.get("vehicle_id") ?? "").trim() || null;
+  const delivery_address = String(formData.get("delivery_address") ?? "").trim();
+  const area = String(formData.get("area") ?? "").trim();
+  const city = String(formData.get("city") ?? "").trim() || "Dubai";
+  const scheduled_date = String(formData.get("scheduled_date") ?? "").trim() || null;
+  const scheduled_from = String(formData.get("scheduled_from") ?? "").trim() || null;
+  const scheduled_to = String(formData.get("scheduled_to") ?? "").trim() || null;
+  const customer_phone = String(formData.get("customer_phone") ?? "").trim();
+  const reference_number = String(formData.get("reference_number") ?? "").trim();
+  const priority = String(formData.get("priority") ?? "normal");
+  const delivery_notes = String(formData.get("delivery_notes") ?? "").trim();
+  const internal_notes = String(formData.get("internal_notes") ?? "").trim();
+
+  if (!delivery_address) redirect("/deliveries?error=Delivery%20address%20is%20required");
+  if (!["low", "normal", "high", "urgent"].includes(priority)) redirect("/deliveries?error=Invalid%20priority");
+  if (scheduled_from && scheduled_to && scheduled_to < scheduled_from) redirect("/deliveries?error=End%20time%20must%20be%20after%20start%20time");
+
+  if (customer_id) {
+    const { data } = await supabase.from("customers").select("id").eq("id", customer_id).maybeSingle();
+    if (!data) redirect("/deliveries?error=Selected%20customer%20was%20not%20found");
+  }
+  if (assigned_driver_id) {
+    const { data } = await supabase.from("drivers").select("id").eq("id", assigned_driver_id).eq("is_active", true).maybeSingle();
+    if (!data) redirect("/deliveries?error=Selected%20driver%20is%20not%20active");
+  }
+  if (vehicle_id) {
+    const { data } = await supabase.from("vehicles").select("id").eq("id", vehicle_id).eq("is_active", true).maybeSingle();
+    if (!data) redirect("/deliveries?error=Selected%20vehicle%20is%20not%20active");
+  }
+
+  const delivery_number = "AGD-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-" + randomUUID().slice(0, 6).toUpperCase();
+  const status = assigned_driver_id ? "assigned" : "pending";
+  const { data: delivery, error } = await supabase.from("deliveries").insert({
+    delivery_number, customer_id, assigned_driver_id, vehicle_id, status,
+    priority, delivery_address, area: area || null, city,
+    scheduled_date, scheduled_from, scheduled_to,
+    customer_phone: customer_phone || null,
+    reference_number: reference_number || null,
+    delivery_notes: delivery_notes || null,
+    internal_notes: internal_notes || null,
+    created_by: userId,
+  }).select("id").single();
+
+  if (error || !delivery) {
+    const message = error?.code === "23505" ? "Delivery%20number%20already%20exists%2C%20please%20retry" : "Could%20not%20create%20delivery";
+    redirect("/deliveries?error=" + message);
+  }
+
+  const { error: eventError } = await supabase.from("delivery_events").insert({
+    delivery_id: delivery.id,
+    event_type: "created",
+    new_status: status,
+    notes: assigned_driver_id ? "Delivery created and driver assigned" : "Delivery created",
+    actor_user_id: userId,
+  });
+  if (eventError) {
+    redirect("/deliveries?error=Delivery%20saved%20but%20activity%20log%20failed.%20Please%20contact%20support");
+  }
+  revalidatePath("/deliveries");
+  revalidatePath("/");
+  redirect("/deliveries?success=Delivery%20created%20successfully");
+}
+
+export async function updateDeliveryStatus(formData: FormData) {
+  const { supabase, userId } = await requireAdmin();
+  const deliveryId = String(formData.get("delivery_id") ?? "").trim();
+  const nextStatus = String(formData.get("status") ?? "") as DeliveryStatus;
+  const notes = String(formData.get("status_notes") ?? "").trim();
+  if (!deliveryId || !deliveryStatuses.includes(nextStatus)) redirect("/deliveries?error=Invalid%20delivery%20status%20request");
+
+  const { data: current, error: readError } = await supabase.from("deliveries").select("id,status").eq("id", deliveryId).maybeSingle();
+  if (readError || !current) redirect("/deliveries?error=Delivery%20record%20not%20found");
+  if (current.status === nextStatus) redirect("/deliveries?success=No%20status%20change%20was%20needed");
+
+  const delivered_at = nextStatus === "delivered" ? new Date().toISOString() : null;
+  const { error } = await supabase.from("deliveries").update({
+    status: nextStatus,
+    ...(delivered_at ? { delivered_at } : {}),
+  }).eq("id", deliveryId);
+  if (error) redirect("/deliveries?error=Could%20not%20update%20delivery%20status");
+
+  const event_type = nextStatus === "delivered" ? "delivered" : nextStatus === "failed" ? "failed" : nextStatus === "rescheduled" ? "rescheduled" : "status_changed";
+  const { error: eventError } = await supabase.from("delivery_events").insert({
+    delivery_id: deliveryId, event_type, old_status: current.status,
+    new_status: nextStatus, notes: notes || null, actor_user_id: userId,
+  });
+  if (eventError) redirect("/deliveries?error=Status%20updated%20but%20activity%20log%20failed");
+  revalidatePath("/deliveries");
+  revalidatePath("/");
+  redirect("/deliveries?success=Delivery%20status%20updated");
+}
