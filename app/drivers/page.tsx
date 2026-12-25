@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createDriver, signOut } from "@/app/actions";
+import { createDriverAccount, signOut } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -39,16 +39,18 @@ export default async function DriversPage({ searchParams }: { searchParams: Prom
           {params.success && <div className="success-message" role="status">{params.success}</div>}
           <div className="module-grid">
             <section className="panel">
-              <div className="panel-heading"><div><h2>Add a driver</h2><p>Create a driver profile in AGYLE DRIVES.</p></div></div>
-              <form action={createDriver} className="driver-form">
+              <div className="panel-heading"><div><h2>Create a driver account</h2><p>Create the driver profile and secure login together.</p></div></div>
+              <form action={createDriverAccount} className="driver-form">
                 <label htmlFor="full_name">Driver full name *</label><input id="full_name" name="full_name" required maxLength={120} placeholder="Enter full name" />
                 <label htmlFor="employee_code">Employee code *</label><input id="employee_code" name="employee_code" required maxLength={40} placeholder="e.g. AGD-001" />
                 <label htmlFor="phone">Mobile number</label><input id="phone" name="phone" type="tel" maxLength={30} placeholder="+971..." />
                 <label htmlFor="license_number">Driving licence number</label><input id="license_number" name="license_number" maxLength={80} />
                 <label htmlFor="license_expiry">Licence expiry</label><input id="license_expiry" name="license_expiry" type="date" />
-                <button type="submit">Save driver <span>→</span></button>
+                <label htmlFor="driver_email">Login email *</label><input id="driver_email" name="email" type="email" autoComplete="off" required maxLength={254} placeholder="driver@company.com" />
+                <label htmlFor="driver_password">Temporary password *</label><input id="driver_password" name="password" type="password" autoComplete="new-password" required minLength={12} placeholder="At least 12 characters" />
+                <button type="submit">Create Driver Account <span>→</span></button>
               </form>
-              <p className="form-note">This creates the staff profile only. Driver app login access will be linked separately when the driver account is invited.</p>
+              <p className="form-note">The account is created with the Driver role and linked to this driver profile. Use a strong temporary password and share it securely with the driver.</p>
             </section>
             <section className="panel">
               <div className="panel-heading"><div><h2>Driver directory</h2><p>Latest driver records from Supabase.</p></div></div>
