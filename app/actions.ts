@@ -236,8 +236,23 @@ export async function createDelivery(formData: FormData) {
 
   const delivery_number = "AGD-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-" + randomUUID().slice(0, 6).toUpperCase();
   const status = assigned_driver_id ? "assigned" : "pending";
+  let latitude: number | null = null;
+  let longitude: number | null = null;
+  try {
+    const addressQuery = [delivery_address, area, city, "United Arab Emirates"].filter(Boolean).join(", ");
+    const geoResponse = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(addressQuery), {
+      headers: { "User-Agent": "AGYLE-DRIVES/1.0" }, cache: "no-store",
+    });
+    if (geoResponse.ok) {
+      const geoResults = await geoResponse.json() as Array<{ lat: string; lon: string }>;
+      if (geoResults[0]) { latitude = Number(geoResults[0].lat); longitude = Number(geoResults[0].lon); }
+    }
+  } catch {
+    // Delivery creation must still work if address lookup is temporarily unavailable.
+  }
   const { data: delivery, error } = await supabase.from("deliveries").insert({
     delivery_number, customer_id, customer_name, invoice_number, assigned_driver_id, vehicle_id, status,
+    latitude, longitude,
     priority, delivery_address, area: area || null, city,
     scheduled_date, scheduled_from, scheduled_to,
     customer_phone: customer_phone || null,
