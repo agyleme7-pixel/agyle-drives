@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createDriverAccount, signOut } from "@/app/actions";
+import { createDriverAccount, updateDriverPassword, signOut } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +56,7 @@ export default async function DriversPage({ searchParams }: { searchParams: Prom
               <div className="panel-heading"><div><h2>Driver directory</h2><p>Latest driver records from Supabase.</p></div></div>
               {error ? <div className="auth-error">Could not load drivers. Check database permissions.</div> : rows.length === 0 ? <div className="empty-state"><strong>No drivers added yet</strong><p>Add your first driver using the form.</p></div> :
                 <div className="table-wrap"><table className="data-table"><thead><tr><th>DRIVER</th><th>EMPLOYEE CODE</th><th>PHONE</th><th>LICENCE EXPIRY</th><th>STATUS</th></tr></thead><tbody>
-                  {rows.map((driver) => <tr key={driver.id}><td><strong>{driver.full_name}</strong><small>{driver.license_number || "No licence number"}</small></td><td>{driver.employee_code}</td><td>{driver.phone || "—"}</td><td>{driver.license_expiry || "—"}</td><td><span className={driver.is_active ? "table-status active-status" : "table-status"}>{driver.is_active ? "ACTIVE" : "INACTIVE"}</span>{driver.is_on_duty && <small className="duty-label">ON DUTY</small>}</td></tr>)}
+                  {rows.map((driver) => <tr key={driver.id}><td><strong>{driver.full_name}</strong><small>{driver.license_number || "No licence number"}</small></td><td>{driver.employee_code}</td><td>{driver.phone || "—"}</td><td>{driver.license_expiry || "—"}</td><td><span className={driver.is_active ? "table-status active-status" : "table-status"}>{driver.is_active ? "ACTIVE" : "INACTIVE"}</span>{driver.is_on_duty && <small className="duty-label">ON DUTY</small>}<details className="mt-2"><summary className="cursor-pointer text-sm font-medium">Change Password</summary><form action={updateDriverPassword} className="mt-2 flex flex-col gap-2"><input type="hidden" name="driver_id" value={driver.id} /><input name="password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" placeholder="New password (12+ chars)" className="w-full rounded border px-2 py-1 text-sm" /><button type="submit" className="rounded px-3 py-1 text-sm">Save Password</button></form></details></td></tr>)}
                 </tbody></table></div>}
             </section>
           </div>
