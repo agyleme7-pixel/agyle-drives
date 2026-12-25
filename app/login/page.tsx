@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signIn } from "@/app/actions";
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; success?: string }> }) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="brand auth-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
     <div className="eyebrow">AGYLE MIDDLE EAST · DUBAI, UAE</div><h1>Welcome back</h1>
     <p className="auth-description">Sign in to your delivery operations workspace.</p>
-    {params.error && <div className="auth-error" role="alert">{params.error}</div>}
+    {params.error && <div className="auth-error" role="alert">{params.error}</div>}{params.success && <div className="success-message" role="status">{params.success}</div>}
     <form action={signIn} className="login-form">
       <label htmlFor="email">Work email</label><input id="email" name="email" type="email" autoComplete="username" placeholder="name@agyleme.com" required />
       <label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />
