@@ -68,7 +68,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
               <form action={createDelivery} className="driver-form">
                 <label htmlFor="customer_id">Saved customer (optional)</label>
                 <select id="customer_id" name="customer_id" defaultValue=""><option value="">Select customer (optional)</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.customer_name}{customer.company_name ? " · " + customer.company_name : ""}</option>)}</select>
-                <label htmlFor="customer_name">Customer name *</label><input id="customer_name" name="customer_name" required maxLength={160} placeholder="Enter invoice customer name" />
+                <label htmlFor="customer_name">Customer name *</label><input id="customer_name" name="customer_name" maxLength={160} placeholder="Required if no saved customer is selected" />
                 <label htmlFor="invoice_number">Agyle invoice number *</label><input id="invoice_number" name="invoice_number" required maxLength={100} placeholder="Enter invoice number" />
                 <label htmlFor="delivery_address">Delivery address *</label><textarea id="delivery_address" name="delivery_address" required rows={3} maxLength={1000} placeholder="Building, street, warehouse, landmark..." />
                 <label htmlFor="area">Area</label><input id="area" name="area" maxLength={100} placeholder="e.g. Al Qusais Industrial Area" />
