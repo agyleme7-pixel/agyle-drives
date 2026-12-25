@@ -73,6 +73,8 @@ export type Database = {
           customer_id: string | null
           customer_name: string | null
           invoice_number: string | null
+          latitude: number | null
+          longitude: number | null
           customer_phone: string | null
           delivered_at: string | null
           delivery_address: string
@@ -101,6 +103,8 @@ export type Database = {
           customer_id?: string | null
           customer_name?: string | null
           invoice_number?: string | null
+          latitude?: number | null
+          longitude?: number | null
           customer_phone?: string | null
           delivered_at?: string | null
           delivery_address: string
@@ -362,6 +366,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      driver_set_on_duty: { Args: { p_on_duty: boolean }; Returns: boolean }
       driver_update_delivery_status: {
         Args: { p_delivery_id: string; p_next_status: string; p_notes?: string | null }
         Returns: boolean
