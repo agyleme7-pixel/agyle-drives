@@ -112,9 +112,9 @@ export default function DriverDeliveryMap({ deliveries, driverId, isOnDuty }: { 
       <span>{nearest.distance < 1 ? Math.round(nearest.distance * 1000) + " m away" : nearest.distance.toFixed(1) + " km away"} · Invoice {nearest.item.invoice_number || "—"}</span>
       <a href={"https://www.google.com/maps/dir/?api=1&destination=" + nearest.item.latitude + "," + nearest.item.longitude + "&travelmode=driving&dir_action=navigate"} target="_blank" rel="noreferrer">Navigate to nearest ↗</a>
     </div> : null}
-    {destinationPoints.length > 0
-      ? <LeafletMap points={points} height={360} />
-      : <div className="empty-state"><strong>Shop map pins are not available yet</strong><p>Ask Admin to add the exact shop location in Customers. You can still open the address from each delivery below.</p></div>}
+    {points.length > 0
+      ? <><LeafletMap points={points} height={360} />{destinationPoints.length === 0 && <div className="empty-state"><strong>Shop map pins are not available yet</strong><p>Your current location is shown. Ask Admin to add exact shop locations to display delivery stops.</p></div>}</>
+      : <div className="empty-state"><strong>Waiting for your GPS location</strong><p>Allow location access to show your position on the map. Shop pins will appear when customer locations are saved.</p></div>}
     <div className="delivery-map-legend"><span><b>Blue YOU marker</b> Your current location</span><span><b>1, 2, 3…</b> Delivery stops</span></div>
   </section>;
 }
