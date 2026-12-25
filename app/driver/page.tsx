@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions";
 import { updateMyDeliveryStatus } from "@/app/driver/actions";
 import DriverMapTracker from "@/components/driver-map-tracker";
+import DriverDeliveryMap from "@/components/driver-delivery-map";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +55,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
         {params.error && <div className="auth-error" role="alert">{params.error}</div>}
         {params.success && <div className="success-message" role="status">{params.success}</div>}
         <DriverMapTracker driverId={driver.id} deliveryId={deliveries[0]?.id ?? null} initialOnDuty={driver.is_on_duty} />
+        {deliveries.length > 0 && <DriverDeliveryMap deliveries={deliveries} />}
         <div className="driver-delivery-heading">
           <div><h2>My deliveries</h2><p>Only deliveries assigned to your driver account appear here.</p></div>
           <span>{deliveries.length} ACTIVE</span>
@@ -71,9 +73,10 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
                 <div className="driver-delivery-card-head"><div><strong>STOP {index + 1} · {item.delivery_number}</strong><small>Invoice: {item.invoice_number || "—"}</small></div><span className={"dashboard-status status-" + item.status}>{statusLabel[item.status] || item.status}</span></div>
                 <div className="driver-customer"><b>{item.customer_name || "Customer"}</b><span>{item.customer_phone || "No contact number"}</span></div>
                 <div className="driver-address">{item.delivery_address}<small>{[item.area,item.city].filter(Boolean).join(", ")}</small></div>
-                <a className="map-navigation-link" href={item.latitude !== null && item.longitude !== null ? "https://www.google.com/maps/dir/?api=1&destination=" + item.latitude + "," + item.longitude : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([item.delivery_address,item.area,item.city,"UAE"].filter(Boolean).join(", "))} target="_blank" rel="noreferrer">Open shop location & navigate ↗</a>
+                <a className="map-navigation-link start-drive-link" href={item.latitude !== null && item.longitude !== null ? "https://www.google.com/maps/dir/?api=1&destination=" + item.latitude + "," + item.longitude + "&travelmode=driving&dir_action=navigate" : "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent([item.delivery_address,item.area,item.city,"UAE"].filter(Boolean).join(", ")) + "&travelmode=driving&dir_action=navigate"} target="_blank" rel="noreferrer">Start Drive · Open in Google Maps ↗</a>
                 <div className="driver-schedule">{item.scheduled_date ? new Date(item.scheduled_date + "T00:00:00").toLocaleDateString("en-AE") : "Date not scheduled"}{item.scheduled_from ? " · " + item.scheduled_from.slice(0,5) : ""}{item.scheduled_to ? "–" + item.scheduled_to.slice(0,5) : ""}</div>
                 {item.delivery_notes && <div className="driver-instructions"><b>Instructions</b><p>{item.delivery_notes}</p></div>}
+                {(item.status === "picked_up" || item.status === "in_transit") && <form action={updateMyDeliveryStatus} className="driver-complete-form"><input type="hidden" name="delivery_id" value={item.id} /><input type="hidden" name="status" value="delivered" /><button type="submit">Complete Delivery ✓</button></form>}
                 <form action={updateMyDeliveryStatus} className="driver-status-form">
                   <input type="hidden" name="delivery_id" value={item.id} />
                   <select name="status" aria-label={"New status for " + item.delivery_number} defaultValue={nextOptions[0][0]}>
