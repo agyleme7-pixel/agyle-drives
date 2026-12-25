@@ -176,3 +176,11 @@
 .driver-complete-form{margin-top:10px}
 .driver-complete-form button{width:100%;height:38px;border:0;border-radius:6px;background:#176b50;color:#fff;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
 @media(max-width:600px){.driver-delivery-map-section{padding:10px}.delivery-map-legend{flex-direction:column;gap:5px}}
+
+
+.delivery-map-popup{min-width:210px;font-family:'DM Sans',sans-serif;color:#17231c}
+.delivery-map-popup>strong{display:block;font-size:13px;margin-bottom:7px}
+.delivery-map-popup-details{font-size:11px;line-height:1.65;color:#435249;overflow-wrap:anywhere;margin-bottom:10px}
+.delivery-map-popup-action{display:block!important;width:100%;box-sizing:border-box;background:#176b50;color:#fff!important;text-align:center;text-decoration:none!important;font-size:11px;font-weight:800;padding:10px 12px;border-radius:6px}
+.leaflet-popup-content{margin:12px 14px!important;min-width:210px}
+.leaflet-popup-content-wrapper{border-radius:9px!important}
