@@ -28,7 +28,7 @@ export default async function DriversPage({ searchParams }: { searchParams: Prom
         <a className="nav-item active" href="/drivers">♙ <span>Drivers</span></a>
         <a className="nav-item" href="/vehicles">▣ <span>Vehicles</span></a>
         <a className="nav-item" href="/customers">♧ <span>Customers</span></a>
-        <div className="nav-item muted">⌖ <span>Live Tracking</span><small>PLANNED</small></div>
+        <a className="nav-item" href="/live-tracking">⌖ <span>Live Tracking</span></a>
         <div className="sidebar-bottom"><div className="status-dot" /><span>Secure admin session</span><small>v0.3.0</small></div>
       </aside>
       <section className="main">
