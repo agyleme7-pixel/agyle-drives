@@ -72,7 +72,7 @@ export default function LeafletMap({ points, height = 360 }: { points: MapPoint[
         }).addTo(map).bindPopup(popup));
       }
       if (valid.length > 1) {
-        map.fitBounds(L.latLngBounds(valid.map((p) => [p.lat, p.lng])), { padding: [28, 28] });
+        map.fitBounds(L.latLngBounds(valid.map((p) => [p.lat, p.lng] as [number, number])), { padding: [28, 28] });
       } else if (valid.length === 1) {
         map.setView([valid[0].lat, valid[0].lng], 14);
       }
