@@ -59,7 +59,7 @@ export default async function Home() {
       <div className="nav-label">WORKSPACE</div><a className="nav-item active" href="/">▦ <span>Overview</span></a>
       <a className="nav-item" href="/deliveries">⇢ <span>Deliveries</span></a><a className="nav-item" href="/drivers">♙ <span>Drivers</span></a>
       <a className="nav-item" href="/vehicles">▣ <span>Vehicles</span></a><a className="nav-item" href="/customers">♧ <span>Customers</span></a><a className="nav-item" href="/admins">⚙ <span>Admin Management</span></a>
-      <div className="nav-item muted">⌖ <span>Live Tracking</span><small>PLANNED</small></div>
+      <a className="nav-item" href="/live-tracking">⌖ <span>Live Tracking</span></a>
       <div className="sidebar-bottom"><div className="status-dot" /> <span>Secure admin session</span><small>v0.7.0</small></div>
     </aside><section className="main">
       <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-right"><span className="environment">ADMIN</span><div className="avatar">AG</div><form action={signOut}><button className="logout-button" type="submit">Sign out</button></form></div></header>
