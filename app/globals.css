@@ -8,3 +8,28 @@
 .quick-links{border-top:1px solid #eff2ef}.quick-links a{display:flex;align-items:center;gap:13px;padding:14px 2px;border-bottom:1px solid #eff2ef}.quick-links a>span{width:32px;height:32px;border-radius:8px;background:#f1f5f2;color:var(--green);display:grid;place-items:center}.quick-links a div{display:flex;flex-direction:column;gap:4px}.quick-links a b{font-size:11px}.quick-links a small{font-size:10px;color:var(--muted)}.quick-links a>strong{margin-left:auto;color:#8aa397}
 .auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:35px 18px;position:relative;background:radial-gradient(ellipse at 50% 0%,#edf5ef 0%,#f7f9f7 52%)}.auth-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:38px;box-shadow:0 16px 50px rgba(27,54,40,.06)}.auth-brand{padding:0 0 36px}.auth-card h1{font:800 27px Manrope,sans-serif;letter-spacing:-.8px;margin:10px 0 8px}.auth-description{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 25px}.login-form{display:flex;flex-direction:column;gap:9px}.login-form label{font-size:11px;font-weight:700;color:#4c5a52;margin-top:8px}.login-form input{width:100%;height:44px;border:1px solid #dfe7e1;border-radius:7px;padding:0 12px;font:12px 'DM Sans',sans-serif;outline:none;background:#fff}.login-form input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,107,80,.08)}.login-form button,.auth-submit{height:45px;border:0;border-radius:7px;background:var(--green);color:#fff;font:700 12px 'DM Sans',sans-serif;margin-top:15px;cursor:pointer}.login-form button span{float:right;margin-right:12px}.login-form button{padding:0 15px}.auth-submit{width:100%}.auth-error{padding:11px 12px;border:1px solid #f0d5d2;background:#fff7f6;color:#a33c32;border-radius:7px;font-size:11px;margin-bottom:16px}.auth-foot{text-align:center;color:#9aa49f;font-size:9px;margin-top:24px}.auth-copyright{position:absolute;bottom:17px;text-align:center;color:#a2aca6;font-size:8px;letter-spacing:.7px}
 @media(max-width:680px){.auth-card{padding:28px 23px}.top-right{gap:8px}.logout-button{padding:7px}}
+
+/* Driver administration module */
+.module-grid{display:grid;grid-template-columns:minmax(270px,.72fr) minmax(0,1.5fr);gap:17px;align-items:start}
+.driver-form{display:flex;flex-direction:column;gap:8px}
+.driver-form label{font-size:10px;font-weight:700;color:#4c5a52;margin-top:7px}
+.driver-form input{width:100%;height:40px;border:1px solid #dfe7e1;border-radius:6px;padding:0 11px;font:11px 'DM Sans',sans-serif;outline:none;background:#fff}
+.driver-form input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,107,80,.08)}
+.driver-form button{height:42px;border:0;border-radius:6px;background:var(--green);color:#fff;font:700 11px 'DM Sans',sans-serif;margin-top:10px;cursor:pointer;padding:0 13px;text-align:left}
+.driver-form button span{float:right}
+.form-note{font-size:9px;line-height:1.6;color:#89958e;margin:13px 0 0}
+.table-wrap{overflow-x:auto}
+.data-table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+.data-table th{font-size:8px;letter-spacing:.7px;color:#96a19a;font-weight:700;padding:12px 10px;border-bottom:1px solid var(--line)}
+.data-table td{font-size:10px;color:#64716b;padding:14px 10px;border-bottom:1px solid #eff2ef}
+.data-table td strong,.data-table td small{display:block}
+.data-table td strong{font-size:10px;color:var(--ink);margin-bottom:4px}
+.data-table td small{font-size:9px;color:#9aa49f}
+.table-status{font-size:8px;letter-spacing:.5px;color:#9b6c3e;background:#f8f1e8;border-radius:4px;padding:5px 7px}
+.active-status{color:#26825f;background:#edf6f0}
+.duty-label{margin-top:7px;color:var(--green)!important}
+.empty-state{border:1px dashed #dfe7e1;border-radius:8px;padding:32px 15px;text-align:center}
+.empty-state strong{font-size:12px}
+.empty-state p{font-size:10px;color:var(--muted)}
+.success-message{padding:11px 12px;border:1px solid #d6eadc;background:#f2faf4;color:#28764f;border-radius:7px;font-size:11px;margin-bottom:16px}
+@media(max-width:1050px){.module-grid{grid-template-columns:1fr}}
