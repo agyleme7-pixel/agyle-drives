@@ -81,3 +81,25 @@ export async function createVehicle(formData: FormData) {
   revalidatePath("/");
   redirect("/vehicles?success=Vehicle%20added%20successfully");
 }
+
+export async function createCustomer(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const customer_name = String(formData.get("customer_name") ?? "").trim();
+  const company_name = String(formData.get("company_name") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const address = String(formData.get("address") ?? "").trim();
+  const area = String(formData.get("area") ?? "").trim();
+  const city = String(formData.get("city") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim();
+  if (!customer_name) redirect("/customers?error=Customer%20name%20is%20required");
+  const { error } = await supabase.from("customers").insert({
+    customer_name, company_name: company_name || null, phone: phone || null,
+    email: email || null, address: address || null, area: area || null,
+    city: city || null, notes: notes || null,
+  });
+  if (error) redirect("/customers?error=Could%20not%20save%20customer");
+  revalidatePath("/customers");
+  revalidatePath("/");
+  redirect("/customers?success=Customer%20added%20successfully");
+}
