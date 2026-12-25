@@ -161,3 +161,5 @@
 .fleet-dot{width:9px;height:9px;border-radius:50%;background:#9aa39e;flex-shrink:0}
 .fleet-dot-live{background:#23845e;box-shadow:0 0 0 4px #e3f2e9}
 @media(max-width:600px){.fleet-driver-list{grid-template-columns:1fr}.driver-map-panel{padding:10px}.leaflet-map{min-height:240px}}
+
+.map-navigation-link{display:inline-flex;margin:0 0 10px;color:var(--green);font-size:10px;font-weight:700;text-decoration:none}.map-navigation-link:hover{text-decoration:underline}
