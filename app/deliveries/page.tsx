@@ -14,7 +14,8 @@ const statusClass = (status: string) => status === "delivered" ? "active-status"
 
 export default async function DeliveriesPage({ searchParams }: { searchParams: Promise<{ error?: string; success?: string }> }) {
   const supabase = await createClient();
-  const { data: { claims }, error: authError } = await supabase.auth.getClaims();
+  const { data, error: authError } = await supabase.auth.getClaims();
+  const claims = data?.claims;
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
   if (authError || !claims?.sub) redirect("/login");
   if (appMetadata?.role !== "admin") redirect("/unauthorized");
