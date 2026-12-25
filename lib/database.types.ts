@@ -71,6 +71,8 @@ export type Database = {
           created_at: string
           created_by: string | null
           customer_id: string | null
+          customer_name: string | null
+          invoice_number: string | null
           customer_phone: string | null
           delivered_at: string | null
           delivery_address: string
@@ -97,6 +99,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
+          customer_name?: string | null
+          invoice_number?: string | null
           customer_phone?: string | null
           delivered_at?: string | null
           delivery_address: string
@@ -358,7 +362,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      driver_update_delivery_status: {
+        Args: { p_delivery_id: string; p_next_status: string; p_notes?: string | null }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
