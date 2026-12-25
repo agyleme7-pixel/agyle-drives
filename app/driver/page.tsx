@@ -34,11 +34,6 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
     .in("status", ["pending","assigned","picked_up","in_transit"])
     .order("scheduled_date", { ascending: true });
   const deliveries = deliveryRows ?? [];
-  const activeMapDelivery = deliveries.find((item) => item.latitude !== null && item.longitude !== null);
-  const destination = activeMapDelivery ? {
-    lat: activeMapDelivery.latitude as number, lng: activeMapDelivery.longitude as number,
-    title: [activeMapDelivery.delivery_number, activeMapDelivery.customer_name, activeMapDelivery.delivery_address].filter(Boolean).join(" · "),
-  } : null;
 
   return (
     <main className="auth-page driver-workspace-page">
@@ -58,7 +53,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
         </div>
         {params.error && <div className="auth-error" role="alert">{params.error}</div>}
         {params.success && <div className="success-message" role="status">{params.success}</div>}
-        <DriverMapTracker driverId={driver.id} deliveryId={deliveries[0]?.id ?? null} destination={destination} initialOnDuty={driver.is_on_duty} />
+        <DriverMapTracker driverId={driver.id} deliveryId={deliveries[0]?.id ?? null} initialOnDuty={driver.is_on_duty} />
         <div className="driver-delivery-heading">
           <div><h2>My deliveries</h2><p>Only deliveries assigned to your driver account appear here.</p></div>
           <span>{deliveries.length} ACTIVE</span>
@@ -66,16 +61,17 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
         {deliveryError ? <div className="auth-error">Could not load your assigned deliveries. Please refresh.</div> :
           deliveries.length === 0 ? <div className="empty-state"><strong>No active deliveries assigned</strong><p>Your administrator will assign customer invoice deliveries here.</p></div> :
           <div className="driver-delivery-list">
-            {deliveries.map((item) => {
+            {deliveries.map((item, index) => {
               const nextOptions = item.status === "assigned" || item.status === "pending"
                 ? [["picked_up","Picked up"],["in_transit","Out for delivery"],["failed","Failed"]]
                 : item.status === "picked_up"
                   ? [["in_transit","Out for delivery"],["delivered","Delivered"],["failed","Failed"]]
                   : [["delivered","Delivered"],["failed","Failed"]];
               return <article className="driver-delivery-card" key={item.id}>
-                <div className="driver-delivery-card-head"><div><strong>{item.delivery_number}</strong><small>Invoice: {item.invoice_number || "—"}</small></div><span className={"dashboard-status status-" + item.status}>{statusLabel[item.status] || item.status}</span></div>
+                <div className="driver-delivery-card-head"><div><strong>STOP {index + 1} · {item.delivery_number}</strong><small>Invoice: {item.invoice_number || "—"}</small></div><span className={"dashboard-status status-" + item.status}>{statusLabel[item.status] || item.status}</span></div>
                 <div className="driver-customer"><b>{item.customer_name || "Customer"}</b><span>{item.customer_phone || "No contact number"}</span></div>
                 <div className="driver-address">{item.delivery_address}<small>{[item.area,item.city].filter(Boolean).join(", ")}</small></div>
+                <a className="map-navigation-link" href={item.latitude !== null && item.longitude !== null ? "https://www.google.com/maps/dir/?api=1&destination=" + item.latitude + "," + item.longitude : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([item.delivery_address,item.area,item.city,"UAE"].filter(Boolean).join(", "))} target="_blank" rel="noreferrer">Open shop location & navigate ↗</a>
                 <div className="driver-schedule">{item.scheduled_date ? new Date(item.scheduled_date + "T00:00:00").toLocaleDateString("en-AE") : "Date not scheduled"}{item.scheduled_from ? " · " + item.scheduled_from.slice(0,5) : ""}{item.scheduled_to ? "–" + item.scheduled_to.slice(0,5) : ""}</div>
                 {item.delivery_notes && <div className="driver-instructions"><b>Instructions</b><p>{item.delivery_notes}</p></div>}
                 <form action={updateMyDeliveryStatus} className="driver-status-form">
