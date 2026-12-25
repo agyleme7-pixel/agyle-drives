@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createCustomer, signOut } from "@/app/actions";
 import CustomerLocationPicker from "@/components/customer-location-picker";
+import CustomerDirectory from "@/components/customer-directory";
 
 export const dynamic = "force-dynamic";
 
@@ -57,10 +58,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             </section>
             <section className="panel">
               <div className="panel-heading"><div><h2>Customer directory</h2><p>Customer contact and delivery details from Supabase.</p></div></div>
-              {error ? <div className="auth-error">Could not load customers. Check database permissions.</div> : rows.length === 0 ? <div className="empty-state"><strong>No customers added yet</strong><p>Add your first customer using the form.</p></div> :
-                <div className="table-wrap"><table className="data-table"><thead><tr><th>CUSTOMER</th><th>CONTACT</th><th>DELIVERY LOCATION</th><th>ADDED</th></tr></thead><tbody>
-                  {rows.map((customer) => <tr key={customer.id}><td><strong>{customer.customer_name}</strong><small>{customer.company_name || "Individual customer"}</small></td><td>{customer.phone || "—"}<small>{customer.email || ""}</small></td><td><strong>{[customer.area, customer.city].filter(Boolean).join(", ") || "Location not entered"}</strong><small>{customer.address || ""}</small>{customer.latitude !== null && customer.longitude !== null ? <small><a href={"https://www.google.com/maps/search/?api=1&query=" + customer.latitude + "," + customer.longitude} target="_blank" rel="noreferrer">Open shop map ↗</a></small> : <small>Map pin not saved</small>}</td><td>{new Date(customer.created_at).toLocaleDateString("en-AE")}</td></tr>)}
-                </tbody></table></div>}
+              {error ? <div className="auth-error">Could not load customers. Check database permissions.</div> : rows.length === 0 ? <div className="empty-state"><strong>No customers added yet</strong><p>Add your first customer using the form.</p></div> : <CustomerDirectory customers={rows} />}
             </section>
           </div>
           <footer>© {new Date().getFullYear()} AGYLE MIDDLE EAST GENERAL TRADING LLC <span>AGYLE DRIVES · INTERNAL SYSTEM</span></footer>
