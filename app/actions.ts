@@ -223,30 +223,36 @@ export async function createDelivery(formData: FormData) {
   const invoice_number = String(formData.get("invoice_number") ?? "").trim();
   const assigned_driver_id = String(formData.get("assigned_driver_id") ?? "").trim() || null;
   const vehicle_id = String(formData.get("vehicle_id") ?? "").trim() || null;
-  const delivery_address = String(formData.get("delivery_address") ?? "").trim();
-  const area = String(formData.get("area") ?? "").trim();
-  const city = String(formData.get("city") ?? "").trim() || "Dubai";
+  let delivery_address = String(formData.get("delivery_address") ?? "").trim();
+  let area = String(formData.get("area") ?? "").trim();
+  let city = String(formData.get("city") ?? "").trim();
   const scheduled_date = String(formData.get("scheduled_date") ?? "").trim() || null;
   const scheduled_from = String(formData.get("scheduled_from") ?? "").trim() || null;
   const scheduled_to = String(formData.get("scheduled_to") ?? "").trim() || null;
-  const customer_phone = String(formData.get("customer_phone") ?? "").trim();
+  let customer_phone = String(formData.get("customer_phone") ?? "").trim();
   const reference_number = String(formData.get("reference_number") ?? "").trim();
   const priority = String(formData.get("priority") ?? "normal");
   const delivery_notes = String(formData.get("delivery_notes") ?? "").trim();
   const internal_notes = String(formData.get("internal_notes") ?? "").trim();
 
-  if (!delivery_address) redirect("/deliveries?error=Delivery%20address%20is%20required");
+  if (!delivery_address && !customer_id) redirect("/deliveries?error=Delivery%20address%20or%20saved%20customer%20is%20required");
   if (!invoice_number) redirect("/deliveries?error=Invoice%20number%20is%20required");
   if (!["low", "normal", "high", "urgent"].includes(priority)) redirect("/deliveries?error=Invalid%20priority");
   if (scheduled_from && scheduled_to && scheduled_to < scheduled_from) redirect("/deliveries?error=End%20time%20must%20be%20after%20start%20time");
 
   let customer_name = entered_customer_name;
   if (customer_id) {
-    const { data } = await supabase.from("customers").select("id,customer_name").eq("id", customer_id).maybeSingle();
+    const { data } = await supabase.from("customers").select("id,customer_name,address,area,city,phone").eq("id", customer_id).maybeSingle();
     if (!data) redirect("/deliveries?error=Selected%20customer%20was%20not%20found");
     customer_name = data.customer_name;
+    delivery_address = delivery_address || data.address || "";
+    area = area || data.area || "";
+    city = city || data.city || "Dubai";
+    customer_phone = customer_phone || data.phone || "";
   }
   if (!customer_name) redirect("/deliveries?error=Customer%20name%20is%20required");
+  if (!delivery_address) redirect("/deliveries?error=Add%20a%20delivery%20address%20to%20the%20saved%20customer%20first");
+  if (!city) city = "Dubai";
   if (assigned_driver_id) {
     const { data } = await supabase.from("drivers").select("id").eq("id", assigned_driver_id).eq("is_active", true).maybeSingle();
     if (!data) redirect("/deliveries?error=Selected%20driver%20is%20not%20active");
