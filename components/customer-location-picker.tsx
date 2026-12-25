@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useState } from "react";
 import LeafletMap, { type MapPoint } from "@/components/leaflet-map";
 
 type PlaceResult = {
@@ -27,8 +27,7 @@ export default function CustomerLocationPicker() {
     setResults([]);
   }, []);
 
-  async function searchPlaces(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function searchPlaces() {
     const term = query.trim();
     if (term.length < 3) {
       setSearchError("Enter at least 3 characters to search.");
@@ -59,8 +58,7 @@ export default function CustomerLocationPicker() {
     }
   }
 
-  async function resolveGoogleLink(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function resolveGoogleLink() {
     setResolvingLink(true);
     setSearchError("");
     try {
@@ -99,8 +97,8 @@ export default function CustomerLocationPicker() {
   }] : [];
 
   return <div className="customer-location-picker">
-    <p className="form-note">Search for a shop or business name. Select the correct result to save its map location.</p>
-    <form onSubmit={searchPlaces} className="customer-place-search">
+    <p className="form-note">Search customer / shop name or address. Choose the correct result, then adjust the pin if needed.</p>
+    <div className="customer-place-search">
       <input
         type="search"
         value={query}
@@ -108,13 +106,13 @@ export default function CustomerLocationPicker() {
         placeholder="Search shop name or address"
         aria-label="Search shop name or address"
       />
-      <button type="submit" disabled={searching}>{searching ? "Searching…" : "Search places"}</button>
-    </form>
+      <button type="button" onClick={searchPlaces} disabled={searching}>{searching ? "Searching…" : "Search places"}</button>
+    </div>
     <div className="customer-map-divider">OR PASTE GOOGLE MAPS LINK</div>
-    <form onSubmit={resolveGoogleLink} className="customer-place-search">
+    <div className="customer-place-search">
       <input type="url" value={googleLink} onChange={(event) => setGoogleLink(event.target.value)} placeholder="https://maps.app.goo.gl/..." aria-label="Google Maps share link" required />
-      <button type="submit" disabled={resolvingLink}>{resolvingLink ? "Getting location…" : "Use link"}</button>
-    </form>
+      <button type="button" onClick={resolveGoogleLink} disabled={resolvingLink}>{resolvingLink ? "Getting location…" : "Use link"}</button>
+    </div>
     {searchError && <div className="auth-error" role="status">{searchError}</div>}
     {results.length > 0 && <div className="customer-place-results" role="listbox" aria-label="Location search results">
       {results.map((place) => (
