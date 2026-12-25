@@ -5,7 +5,8 @@ export const dynamic = "force-dynamic";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const supabase = await createClient();
-  const { data: { claims } } = await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
   if (claims?.sub) redirect(appMetadata?.role === "admin" ? "/" : "/unauthorized");
   const params = await searchParams;
