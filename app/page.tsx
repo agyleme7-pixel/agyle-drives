@@ -58,7 +58,7 @@ export default async function Home() {
       <div className="brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
       <div className="nav-label">WORKSPACE</div><a className="nav-item active" href="/">▦ <span>Overview</span></a>
       <a className="nav-item" href="/deliveries">⇢ <span>Deliveries</span></a><a className="nav-item" href="/drivers">♙ <span>Drivers</span></a>
-      <a className="nav-item" href="/vehicles">▣ <span>Vehicles</span></a><a className="nav-item" href="/customers">♧ <span>Customers</span></a>
+      <a className="nav-item" href="/vehicles">▣ <span>Vehicles</span></a><a className="nav-item" href="/customers">♧ <span>Customers</span></a><a className="nav-item" href="/admins">⚙ <span>Admin Management</span></a>
       <div className="nav-item muted">⌖ <span>Live Tracking</span><small>PLANNED</small></div>
       <div className="sidebar-bottom"><div className="status-dot" /> <span>Secure admin session</span><small>v0.7.0</small></div>
     </aside><section className="main">
@@ -74,6 +74,7 @@ export default async function Home() {
           <a href="/drivers"><span>♙</span><div><b>Drivers</b><small>{drivers} registered driver profiles</small></div><strong>→</strong></a>
           <a href="/vehicles"><span>▣</span><div><b>Vehicles</b><small>{vehicles} fleet records</small></div><strong>→</strong></a>
           <a href="/customers"><span>♧</span><div><b>Customers</b><small>{customers} customer records</small></div><strong>→</strong></a>
+          <a href="/admins"><span>⚙</span><div><b>Admin Management</b><small>Create administrator accounts</small></div><strong>→</strong></a>
         </div></article></div>
         <div className="lower-grid dashboard-bottom"><article className="panel"><div className="panel-heading"><div><h2>Recently created</h2><p>Latest delivery records.</p></div></div>
           {recentResult.error ? <p className="dashboard-empty">Recent deliveries could not be loaded.</p> : recentResult.data?.length ? <div className="dashboard-list">{recentResult.data.map((item) => <div className="dashboard-list-row" key={item.id}><div><b>{item.delivery_number}</b><small>{item.delivery_address}</small></div><span className={"dashboard-status status-" + item.status}>{item.status.replaceAll("_", " ")}</span></div>)}</div> : <p className="dashboard-empty">No deliveries created yet.</p>}
