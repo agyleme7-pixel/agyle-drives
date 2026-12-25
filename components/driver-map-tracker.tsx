@@ -2,13 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import LeafletMap, { type MapPoint } from "@/components/leaflet-map";
-
-type Props = { driverId: string; deliveryId: string | null; destination: { lat: number; lng: number; title: string } | null; initialOnDuty: boolean };
+type Props = { driverId: string; deliveryId: string | null; initialOnDuty: boolean };
 export default function DriverMapTracker({ driverId, deliveryId, destination, initialOnDuty }: Props) {
   const [tracking, setTracking] = useState(initialOnDuty);
   const [gpsActive, setGpsActive] = useState(false);
-  const [position, setPosition] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   const [message, setMessage] = useState(initialOnDuty ? "Duty is on. Start GPS sharing to send your location." : "Location sharing is off.");
   const [busy, setBusy] = useState(false);
   const watchId = useRef<number | null>(null);
@@ -43,8 +40,7 @@ export default function DriverMapTracker({ driverId, deliveryId, destination, in
       const lat = result.coords.latitude;
       const lng = result.coords.longitude;
       const accuracy = result.coords.accuracy;
-      setPosition({ lat, lng, accuracy });
-      setMessage("GPS active · accuracy about " + Math.round(accuracy) + " m");
+      setMessage("GPS is being shared securely with your admin · accuracy about " + Math.round(accuracy) + " m");
       if (Date.now() - lastSent.current < 15000) return;
       lastSent.current = Date.now();
       const { error: saveError } = await supabase.from("driver_locations").insert({
@@ -63,18 +59,12 @@ export default function DriverMapTracker({ driverId, deliveryId, destination, in
   };
 
   useEffect(() => () => stopWatch(), []);
-  const points: MapPoint[] = [
-    ...(destination ? [{ lat: destination.lat, lng: destination.lng, title: "Delivery destination", description: destination.title, color: "#d97706" }] : []),
-    ...(position ? [{ lat: position.lat, lng: position.lng, title: "Your current location", description: "GPS accuracy " + Math.round(position.accuracy) + " m", color: "#176b50" }] : []),
-  ];
   return <section className="driver-map-panel">
-    <div className="driver-map-head"><div><h2>Live route map</h2><p>Share your GPS while you are on delivery duty.</p></div><span className={tracking ? "gps-pill gps-on" : "gps-pill"}>{tracking ? "DUTY ON" : "OFF DUTY"}</span></div>
-    {destination && <a className="map-navigation-link" href={"https://www.google.com/maps/dir/?api=1&destination=" + destination.lat + "," + destination.lng} target="_blank" rel="noreferrer">Navigate to delivery ↗</a>}
+    <div className="driver-map-head"><div><h2>Duty & admin GPS sharing</h2><p>Your live location is visible only to the AGYLE admin team.</p></div><span className={tracking ? "gps-pill gps-on" : "gps-pill"}>{tracking ? "DUTY ON" : "OFF DUTY"}</span></div>
     <div className="driver-map-actions">
       {!gpsActive ? <button type="button" onClick={startTracking} disabled={busy}>{busy ? "Starting…" : tracking ? "Start GPS sharing" : "Start duty & share GPS"}</button> : <button type="button" className="stop-gps-button" onClick={stopTracking}>End duty & stop GPS</button>}
       <span>{message}</span>
     </div>
-    {points.length ? <LeafletMap points={points} height={260} /> : <div className="map-empty">Start duty and allow location access to show your position on the map.</div>}
-    <p className="map-privacy">GPS is shared only after you start duty. Keep this page open while delivering; browser GPS may stop when the page is closed or suspended.</p>
+    <div className="map-empty">Your location is not displayed on this driver screen. Admins can view your latest GPS position in Live Tracking. Keep this page open while on duty; browser GPS may stop when the page is closed or suspended.</div>
   </section>;
 }
