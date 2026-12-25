@@ -33,3 +33,10 @@
 .empty-state p{font-size:10px;color:var(--muted)}
 .success-message{padding:11px 12px;border:1px solid #d6eadc;background:#f2faf4;color:#28764f;border-radius:7px;font-size:11px;margin-bottom:16px}
 @media(max-width:1050px){.module-grid{grid-template-columns:1fr}}
+
+/* Vehicle form controls and expiry indicators */
+.driver-form select,.driver-form textarea{width:100%;border:1px solid #dfe7e1;border-radius:6px;padding:10px 11px;font:11px 'DM Sans',sans-serif;outline:none;background:#fff;color:var(--ink)}
+.driver-form select{height:40px;padding:0 11px}
+.driver-form textarea{resize:vertical;min-height:72px}
+.driver-form select:focus,.driver-form textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,107,80,.08)}
+.expiry-soon{color:#986a27;background:#fbf4e7}
