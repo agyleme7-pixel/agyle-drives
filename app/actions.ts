@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { randomUUID } from "node:crypto";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -104,8 +105,6 @@ export async function createCustomer(formData: FormData) {
   redirect("/customers?success=Customer%20added%20successfully");
 }
 
-import { randomUUID } from "node:crypto";
-
 const deliveryStatuses = ["pending", "assigned", "picked_up", "in_transit", "delivered", "failed", "cancelled", "rescheduled"] as const;
 type DeliveryStatus = (typeof deliveryStatuses)[number];
 
@@ -190,7 +189,7 @@ export async function updateDeliveryStatus(formData: FormData) {
   const delivered_at = nextStatus === "delivered" ? new Date().toISOString() : null;
   const { error } = await supabase.from("deliveries").update({
     status: nextStatus,
-    ...(delivered_at ? { delivered_at } : {}),
+    delivered_at,
   }).eq("id", deliveryId);
   if (error) redirect("/deliveries?error=Could%20not%20update%20delivery%20status");
 
