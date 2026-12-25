@@ -12,8 +12,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const params = await searchParams;
   return <main className="auth-page"><section className="auth-card">
     <div className="brand auth-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
-    <div className="eyebrow">AGYLE MIDDLE EAST · DUBAI, UAE</div><h1>Welcome back</h1>
-    <p className="auth-description">Admins use their work email. Drivers use their registered full name — no email required.</p>
+    <div className="eyebrow">AGYLE MIDDLE EAST · DUBAI, UAE</div><h1>AGYLE DRIVES</h1>
+    <p className="auth-description">Secure login for AGYLE administrators and drivers. Admins use their work email; drivers use their registered full name.</p>
     {params.error && <div className="auth-error" role="alert">{params.error}</div>}{params.success && <div className="success-message" role="status">{params.success}</div>}
     <form action={signIn} className="login-form">
       <label htmlFor="identifier">Admin email or Driver name</label><input id="identifier" name="identifier" type="text" autoComplete="username" placeholder="Enter your email or full driver name" required />
