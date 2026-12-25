@@ -7,6 +7,7 @@ import LeafletMap, { type MapPoint } from "@/components/leaflet-map";
 type Props = { driverId: string; deliveryId: string | null; destination: { lat: number; lng: number; title: string } | null; initialOnDuty: boolean };
 export default function DriverMapTracker({ driverId, deliveryId, destination, initialOnDuty }: Props) {
   const [tracking, setTracking] = useState(initialOnDuty);
+  const [gpsActive, setGpsActive] = useState(false);
   const [position, setPosition] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   const [message, setMessage] = useState(initialOnDuty ? "Duty is on. Start GPS sharing to send your location." : "Location sharing is off.");
   const [busy, setBusy] = useState(false);
@@ -26,6 +27,7 @@ export default function DriverMapTracker({ driverId, deliveryId, destination, in
     const { error } = await supabase.rpc("driver_set_on_duty", { p_on_duty: false });
     if (error) { setMessage(error.message); return; }
     setTracking(false);
+    setGpsActive(false);
     setMessage("GPS sharing stopped. You are off duty.");
   };
 
@@ -35,6 +37,7 @@ export default function DriverMapTracker({ driverId, deliveryId, destination, in
     const { error } = await supabase.rpc("driver_set_on_duty", { p_on_duty: true });
     if (error) { setMessage(error.message); setBusy(false); return; }
     setTracking(true);
+    setGpsActive(true);
     setMessage("Waiting for GPS permission...");
     watchId.current = navigator.geolocation.watchPosition(async (result) => {
       const lat = result.coords.latitude;
@@ -54,6 +57,7 @@ export default function DriverMapTracker({ driverId, deliveryId, destination, in
       stopWatch();
       await supabase.rpc("driver_set_on_duty", { p_on_duty: false });
       setTracking(false);
+      setGpsActive(false);
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
     setBusy(false);
   };
@@ -66,7 +70,7 @@ export default function DriverMapTracker({ driverId, deliveryId, destination, in
   return <section className="driver-map-panel">
     <div className="driver-map-head"><div><h2>Live route map</h2><p>Share your GPS while you are on delivery duty.</p></div><span className={tracking ? "gps-pill gps-on" : "gps-pill"}>{tracking ? "DUTY ON" : "OFF DUTY"}</span></div>
     <div className="driver-map-actions">
-      {!tracking ? <button type="button" onClick={startTracking} disabled={busy}>{busy ? "Starting…" : "Start duty & share GPS"}</button> : <button type="button" className="stop-gps-button" onClick={stopTracking}>End duty & stop GPS</button>}
+      {!gpsActive ? <button type="button" onClick={startTracking} disabled={busy}>{busy ? "Starting…" : tracking ? "Start GPS sharing" : "Start duty & share GPS"}</button> : <button type="button" className="stop-gps-button" onClick={stopTracking}>End duty & stop GPS</button>}
       <span>{message}</span>
     </div>
     {points.length ? <LeafletMap points={points} height={260} /> : <div className="map-empty">Start duty and allow location access to show your position on the map.</div>}
