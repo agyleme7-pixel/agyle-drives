@@ -56,3 +56,28 @@ export async function signOut() {
   revalidatePath("/", "layout");
   redirect("/login");
 }
+
+export async function createVehicle(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const registration_number = String(formData.get("registration_number") ?? "").trim().toUpperCase();
+  const make = String(formData.get("make") ?? "").trim();
+  const model = String(formData.get("model") ?? "").trim();
+  const color = String(formData.get("color") ?? "").trim();
+  const vehicle_type = String(formData.get("vehicle_type") ?? "").trim();
+  const insurance_expiry = String(formData.get("insurance_expiry") ?? "").trim() || null;
+  const registration_expiry = String(formData.get("registration_expiry") ?? "").trim() || null;
+  const notes = String(formData.get("notes") ?? "").trim();
+  if (!registration_number) redirect("/vehicles?error=Vehicle%20registration%20number%20is%20required");
+  const { error } = await supabase.from("vehicles").insert({
+    registration_number, make: make || null, model: model || null,
+    color: color || null, vehicle_type: vehicle_type || null,
+    insurance_expiry, registration_expiry, notes: notes || null,
+  });
+  if (error) {
+    const message = error.code === "23505" ? "Registration%20number%20already%20exists" : "Could%20not%20save%20vehicle";
+    redirect("/vehicles?error=" + message);
+  }
+  revalidatePath("/vehicles");
+  revalidatePath("/");
+  redirect("/vehicles?success=Vehicle%20added%20successfully");
+}
