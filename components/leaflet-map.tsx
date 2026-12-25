@@ -68,7 +68,7 @@ export default function LeafletMap({ points, height = 360, onMapClick }: { point
       if (onMapClick) map.on("click", (event) => onMapClick(event.latlng.lat, event.latlng.lng));
       const valid = points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
       for (const point of valid) {
-        const popup = "<strong>" + safe(point.title) + "</strong>" + (point.description ? "<br/>" + safe(point.description) : "") + (point.actionUrl ? '<br/><a href="' + safe(point.actionUrl) + '" target="_blank" rel="noreferrer">Start Drive · Google Maps ↗</a>' : "");
+        const popup = '<div class="delivery-map-popup"><strong>' + safe(point.title) + '</strong>' + (point.description ? '<div class="delivery-map-popup-details">' + point.description + '</div>' : "") + (point.actionUrl ? '<a class="delivery-map-popup-action" href="' + safe(point.actionUrl) + '" target="_blank" rel="noopener noreferrer">Start Drive · Open Google Maps ↗</a>' : "") + '</div>';
         if (point.label) {
           const icon = L.divIcon({ className: "delivery-stop-icon-wrap", html: '<span class="delivery-stop-icon">' + safe(point.label) + '</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
           layers.push(L.marker([point.lat, point.lng], { icon }).addTo(map).bindPopup(popup));
