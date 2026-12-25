@@ -69,6 +69,7 @@ export default function DriverMapTracker({ driverId, deliveryId, destination, in
   ];
   return <section className="driver-map-panel">
     <div className="driver-map-head"><div><h2>Live route map</h2><p>Share your GPS while you are on delivery duty.</p></div><span className={tracking ? "gps-pill gps-on" : "gps-pill"}>{tracking ? "DUTY ON" : "OFF DUTY"}</span></div>
+    {destination && <a className="map-navigation-link" href={"https://www.google.com/maps/dir/?api=1&destination=" + destination.lat + "," + destination.lng} target="_blank" rel="noreferrer">Navigate to delivery ↗</a>}
     <div className="driver-map-actions">
       {!gpsActive ? <button type="button" onClick={startTracking} disabled={busy}>{busy ? "Starting…" : tracking ? "Start GPS sharing" : "Start duty & share GPS"}</button> : <button type="button" className="stop-gps-button" onClick={stopTracking}>End duty & stop GPS</button>}
       <span>{message}</span>
