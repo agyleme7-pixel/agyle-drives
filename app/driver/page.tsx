@@ -112,7 +112,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
         invoiceCount={invoiceCount}
         pendingCount={pendingDeliveries.length}
         deliveriesContent={deliveriesContent}
-        mapContent={<DriverDeliveryMap deliveries={deliveries} />}
+        mapContent={<DriverDeliveryMap deliveries={deliveries} driverId={driver.id} isOnDuty={driver.is_on_duty} />}
         pendingContent={pendingContent}
       />
     </main>
