@@ -46,11 +46,11 @@ export default async function DriversPage({ searchParams }: { searchParams: Prom
                 <label htmlFor="phone">Mobile number</label><input id="phone" name="phone" type="tel" maxLength={30} placeholder="+971..." />
                 <label htmlFor="license_number">Driving licence number</label><input id="license_number" name="license_number" maxLength={80} />
                 <label htmlFor="license_expiry">Licence expiry</label><input id="license_expiry" name="license_expiry" type="date" />
-                <label htmlFor="driver_email">Login email *</label><input id="driver_email" name="email" type="email" autoComplete="off" required maxLength={254} placeholder="driver@company.com" />
-                <label htmlFor="driver_password">Temporary password *</label><input id="driver_password" name="password" type="password" autoComplete="new-password" required minLength={12} placeholder="At least 12 characters" />
+                
+                <label htmlFor="driver_password">Driver login password *</label><input id="driver_password" name="password" type="password" autoComplete="new-password" required minLength={12} placeholder="At least 12 characters" />
                 <button type="submit">Create Driver Account <span>→</span></button>
               </form>
-              <p className="form-note">The account is created with the Driver role and linked to this driver profile. Use a strong temporary password and share it securely with the driver.</p>
+              <p className="form-note">Drivers sign in using their registered full name and password. No email address is needed. Keep the password private and share it securely with the driver.</p>
             </section>
             <section className="panel">
               <div className="panel-heading"><div><h2>Driver directory</h2><p>Latest driver records from Supabase.</p></div></div>
