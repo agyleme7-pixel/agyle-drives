@@ -74,6 +74,26 @@ export async function createDriverAccount(formData: FormData) {
   redirect("/drivers?success=" + encodeURIComponent("Driver login created for " + full_name));
 }
 
+
+export async function updateDriverPassword(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const driver_id = String(formData.get("driver_id") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!driver_id) redirect("/drivers?error=Select%20a%20valid%20driver");
+  if (password.length < 12 || password.length > 128) {
+    redirect("/drivers?error=Password%20must%20be%20between%2012%20and%20128%20characters");
+  }
+  const { data, error } = await supabase.functions.invoke("admin-update-driver-password", {
+    body: { driver_id, password },
+  });
+  if (error || !data?.success) {
+    const message = data?.error || error?.message || "Could not update driver password";
+    redirect("/drivers?error=" + encodeURIComponent(message).slice(0, 450));
+  }
+  revalidatePath("/drivers");
+  redirect("/drivers?success=" + encodeURIComponent("Password changed for " + data.driver.full_name));
+}
+
 export async function createDriver(formData: FormData) {
   const { supabase } = await requireAdmin();
   const full_name = String(formData.get("full_name") ?? "").trim();
