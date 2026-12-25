@@ -19,6 +19,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <label htmlFor="email">Work email</label><input id="email" name="email" type="email" autoComplete="username" placeholder="name@agyleme.com" required />
       <label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />
       <button type="submit">Sign in <span>→</span></button>
-    </form><div className="auth-foot">Authorised Agyle staff only · Secure sign-in</div>
+    </form><div style={{ textAlign: "right", marginTop: 13, fontSize: 11 }}><a href="/forgot-password" style={{ color: "var(--green)", fontWeight: 700 }}>Forgot password?</a></div><div className="auth-foot">Authorised Agyle staff only · Secure sign-in</div>
   </section><div className="auth-copyright">© {new Date().getFullYear()} AGYLE MIDDLE EAST GENERAL TRADING LLC</div></main>;
 }
