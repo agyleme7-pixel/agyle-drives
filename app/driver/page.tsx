@@ -1,10 +1,17 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions";
+import { updateMyDeliveryStatus } from "@/app/driver/actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function DriverHome() {
+const statusLabel: Record<string, string> = {
+  pending: "Pending", assigned: "Assigned", picked_up: "Picked up",
+  in_transit: "Out for delivery", delivered: "Delivered", failed: "Failed",
+  rescheduled: "Rescheduled", cancelled: "Cancelled",
+};
+
+export default async function DriverHome({ searchParams }: { searchParams: Promise<{ error?: string; success?: string }> }) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
@@ -12,26 +19,67 @@ export default async function DriverHome() {
   const appMetadata = claims.app_metadata as { role?: string } | undefined;
   if (appMetadata?.role !== "driver") redirect(appMetadata?.role === "admin" ? "/" : "/unauthorized");
 
-  const { data: driver, error: driverError } = await supabase
-    .from("drivers")
-    .select("full_name, employee_code, phone, license_number, license_expiry, is_active")
-    .eq("user_id", claims.sub)
-    .maybeSingle();
+  const [driverResult, deliveryResult, params] = await Promise.all([
+    supabase.from("drivers").select("id,full_name,employee_code,phone,license_number,license_expiry,is_active").eq("user_id", claims.sub).maybeSingle(),
+    supabase.from("deliveries").select("id,delivery_number,customer_name,invoice_number,delivery_address,area,city,customer_phone,scheduled_date,scheduled_from,scheduled_to,status,priority,delivery_notes,delivered_at").order("scheduled_date", { ascending: true }).limit(100),
+    searchParams,
+  ]);
+  const driver = driverResult.data;
+  if (driverResult.error || !driver) {
+    return <main className="auth-page"><section className="auth-card"><h1>Driver workspace</h1><div className="auth-error">Your driver profile could not be loaded. Please contact your administrator.</div><form action={signOut}><button className="logout-button" type="submit">Sign out</button></form></section></main>;
+  }
+  const deliveries = (deliveryResult.data ?? []).filter((item) => ["pending","assigned","picked_up","in_transit"].includes(item.status));
+  const completedCount = (deliveryResult.data ?? []).filter((item) => ["delivered","failed"].includes(item.status)).length;
 
   return (
-    <main className="auth-page">
-      <section className="auth-card" style={{ maxWidth: 560 }}>
-        <div className="brand auth-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
+    <main className="auth-page driver-workspace-page">
+      <section className="auth-card driver-workspace-card">
+        <div className="driver-workspace-top">
+          <div className="brand auth-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
+          <span className="environment">DRIVER</span>
+        </div>
         <div className="eyebrow">AGYLE MIDDLE EAST · DUBAI, UAE</div>
         <h1>Driver workspace</h1>
-        {driverError || !driver ? <div className="auth-error">Your driver profile could not be loaded. Please contact your administrator.</div> : <>
-          <p className="auth-description">Welcome, {driver.full_name}. Your driver account is active.</p>
-          <div className="system-row"><span>Employee code</span><b>{driver.employee_code}</b></div>
-          <div className="system-row"><span>Mobile</span><b>{driver.phone || "Not added"}</b></div>
-          <div className="system-row"><span>Driving licence</span><b>{driver.license_number || "Not added"}</b></div>
-          <div className="system-row"><span>Licence expiry</span><b>{driver.license_expiry || "Not added"}</b></div>
-          <div className="notice"><strong>Account ready</strong><p>Your login is linked to your driver profile. Delivery assignments and driver actions will appear here when enabled.</p></div>
-        </>}
+        <p className="auth-description">Welcome, {driver.full_name}. Your driver account is active.</p>
+        <div className="driver-profile-grid">
+          <div><span>Employee code</span><b>{driver.employee_code || "—"}</b></div>
+          <div><span>Mobile</span><b>{driver.phone || "Not added"}</b></div>
+          <div><span>Driving licence</span><b>{driver.license_number || "Not added"}</b></div>
+          <div><span>Licence expiry</span><b>{driver.license_expiry || "Not added"}</b></div>
+        </div>
+        {params.error && <div className="auth-error" role="alert">{params.error}</div>}
+        {params.success && <div className="success-message" role="status">{params.success}</div>}
+        <div className="driver-delivery-heading">
+          <div><h2>My deliveries</h2><p>Only deliveries assigned to your driver account appear here.</p></div>
+          <span>{deliveries.length} ACTIVE</span>
+        </div>
+        {deliveryResult.error ? <div className="auth-error">Could not load your assigned deliveries. Please refresh.</div> :
+          deliveries.length === 0 ? <div className="empty-state"><strong>No active deliveries assigned</strong><p>Your administrator will assign customer invoice deliveries here.</p></div> :
+          <div className="driver-delivery-list">
+            {deliveries.map((item) => {
+              const nextOptions = item.status === "assigned" || item.status === "pending"
+                ? [["picked_up","Picked up"],["in_transit","Out for delivery"],["failed","Failed"]]
+                : item.status === "picked_up"
+                  ? [["in_transit","Out for delivery"],["delivered","Delivered"],["failed","Failed"]]
+                  : [["delivered","Delivered"],["failed","Failed"]];
+              return <article className="driver-delivery-card" key={item.id}>
+                <div className="driver-delivery-card-head"><div><strong>{item.delivery_number}</strong><small>Invoice: {item.invoice_number || "—"}</small></div><span className={"dashboard-status status-" + item.status}>{statusLabel[item.status] || item.status}</span></div>
+                <div className="driver-customer"><b>{item.customer_name || "Customer"}</b><span>{item.customer_phone || "No contact number"}</span></div>
+                <div className="driver-address">{item.delivery_address}<small>{[item.area,item.city].filter(Boolean).join(", ")}</small></div>
+                <div className="driver-schedule">{item.scheduled_date ? new Date(item.scheduled_date + "T00:00:00").toLocaleDateString("en-AE") : "Date not scheduled"}{item.scheduled_from ? " · " + item.scheduled_from.slice(0,5) : ""}{item.scheduled_to ? "–" + item.scheduled_to.slice(0,5) : ""}</div>
+                {item.delivery_notes && <div className="driver-instructions"><b>Instructions</b><p>{item.delivery_notes}</p></div>}
+                <form action={updateMyDeliveryStatus} className="driver-status-form">
+                  <input type="hidden" name="delivery_id" value={item.id} />
+                  <select name="status" aria-label={"New status for " + item.delivery_number} defaultValue={nextOptions[0][0]}>
+                    {nextOptions.map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                  <input name="status_notes" maxLength={500} placeholder="Note / failed reason (required for Failed)" aria-label="Delivery status note" />
+                  <button type="submit">Update</button>
+                </form>
+              </article>;
+            })}
+          </div>}
+        <div className="driver-completed-note">{completedCount} completed / failed deliveries in recent records</div>
         <form action={signOut}><button className="logout-button" type="submit" style={{ marginTop: 18 }}>Sign out</button></form>
       </section>
       <div className="auth-copyright">© {new Date().getFullYear()} AGYLE MIDDLE EAST GENERAL TRADING LLC</div>
