@@ -6,7 +6,8 @@ import { randomUUID } from "node:crypto";
 
 async function requireAdmin() {
   const supabase = await createClient();
-  const { data: { claims }, error } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
   if (error || !claims?.sub) redirect("/login");
   if (appMetadata?.role !== "admin") redirect("/unauthorized");
@@ -20,7 +21,8 @@ export async function signIn(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/login?error=Invalid%20email%20or%20password");
-  const { data: { claims } } = await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
   if (appMetadata?.role !== "admin") {
     await supabase.auth.signOut();
