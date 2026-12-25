@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createCustomer, signOut } from "@/app/actions";
+import CustomerLocationPicker from "@/components/customer-location-picker";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <a className="nav-item" href="/vehicles">▣ <span>Vehicles</span></a>
         <a className="nav-item active" href="/customers">♧ <span>Customers</span></a>
         <a className="nav-item" href="/live-tracking">⌖ <span>Live Tracking</span></a>
-        <div className="sidebar-bottom"><div className="status-dot" /><span>Secure admin session</span><small>v0.5.0</small></div>
+        <div className="sidebar-bottom"><div className="status-dot" /><span>Secure admin session</span><small>v0.7.0</small></div>
       </aside>
       <section className="main">
         <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Customers</div><div className="top-right"><span className="environment">ADMIN</span><div className="avatar">AG</div><form action={signOut}><button className="logout-button" type="submit">Sign out</button></form></div></header>
@@ -48,8 +49,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 <label htmlFor="address">Delivery address</label><textarea id="address" name="address" rows={3} maxLength={1000} placeholder="Building, street, warehouse, landmark..." />
                 <label htmlFor="area">Area</label><input id="area" name="area" maxLength={100} placeholder="e.g. Al Qusais" />
                 <label htmlFor="city">City / Emirate</label><input id="city" name="city" defaultValue="Dubai" maxLength={100} placeholder="e.g. Dubai" />
-                <div className="time-pair"><div><label htmlFor="latitude">Map latitude (optional)</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" placeholder="25.2048" /></div><div><label htmlFor="longitude">Map longitude (optional)</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" placeholder="55.2708" /></div></div>
-                <p className="form-note">Enter exact map coordinates if available. Otherwise, the app will try to locate the shop from its address.</p>
+                <label>Shop / delivery map location</label><CustomerLocationPicker />
                 <label htmlFor="notes">Notes</label><textarea id="notes" name="notes" rows={3} maxLength={1000} placeholder="Delivery instructions or other notes" />
                 <button type="submit">Save customer <span>→</span></button>
               </form>
