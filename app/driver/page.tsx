@@ -42,6 +42,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
 
   const deliveriesContent = (
     <>
+      <DriverMapTracker driverId={driver.id} deliveryId={deliveries[0]?.id ?? null} initialOnDuty={driver.is_on_duty} />
       <div className="driver-delivery-heading">
         <div><h2>My deliveries</h2><p>All active deliveries assigned to your driver account.</p></div>
         <span>{deliveries.length} ACTIVE</span>
@@ -101,35 +102,19 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
   );
 
   return (
-    <main className="auth-page driver-workspace-page">
-      <section className="auth-card driver-workspace-card">
-        <div className="driver-workspace-top">
-          <div className="brand auth-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
-          <span className="environment">DRIVER</span>
-        </div>
-        <div className="eyebrow">AGYLE MIDDLE EAST · DUBAI, UAE</div>
-        <h1>Driver workspace</h1>
-        <p className="auth-description">Welcome, {driver.full_name}. Your driver account is active.</p>
-        <div className="driver-profile-grid">
-          <div><span>Employee code</span><b>{driver.employee_code || "—"}</b></div>
-          <div><span>Mobile</span><b>{driver.phone || "Not added"}</b></div>
-          <div><span>Driving licence</span><b>{driver.license_number || "Not added"}</b></div>
-          <div><span>Licence expiry</span><b>{driver.license_expiry || "Not added"}</b></div>
-        </div>
-        {params.error && <div className="auth-error" role="alert">{params.error}</div>}
-        {params.success && <div className="success-message" role="status">{params.success}</div>}
-        <DriverMapTracker driverId={driver.id} deliveryId={deliveries[0]?.id ?? null} initialOnDuty={driver.is_on_duty} />
-        <DriverWorkspaceTabs
-          deliveryCount={deliveries.length}
-          invoiceCount={invoiceCount}
-          pendingCount={pendingDeliveries.length}
-          deliveriesContent={deliveriesContent}
-          mapContent={<DriverDeliveryMap deliveries={deliveries} />}
-          pendingContent={pendingContent}
-        />
-        <form action={signOut}><button className="logout-button" type="submit" style={{ marginTop: 18 }}>Sign out</button></form>
-      </section>
-      <div className="auth-copyright">© {new Date().getFullYear()} AGYLE MIDDLE EAST GENERAL TRADING LLC</div>
+    <main className="driver-fullscreen-app">
+      <header className="driver-fullscreen-header">
+        <div className="brand driver-fullscreen-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
+        <div className="driver-fullscreen-user"><span>{driver.full_name}</span><form action={signOut}><button type="submit" className="logout-button">Sign out</button></form></div>
+      </header>
+      <DriverWorkspaceTabs
+        deliveryCount={deliveries.length}
+        invoiceCount={invoiceCount}
+        pendingCount={pendingDeliveries.length}
+        deliveriesContent={deliveriesContent}
+        mapContent={<DriverDeliveryMap deliveries={deliveries} />}
+        pendingContent={pendingContent}
+      />
     </main>
   );
 }
