@@ -184,3 +184,17 @@
 .delivery-map-popup-action{display:block!important;width:100%;box-sizing:border-box;background:#176b50;color:#fff!important;text-align:center;text-decoration:none!important;font-size:11px;font-weight:800;padding:10px 12px;border-radius:6px}
 .leaflet-popup-content{margin:12px 14px!important;min-width:210px}
 .leaflet-popup-content-wrapper{border-radius:9px!important}
+
+
+/* OpenStreetMap customer shop search */
+.customer-place-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:10px 0}
+.customer-place-search input{width:100%;min-width:0;height:39px;border:1px solid #dfe7e1;border-radius:6px;padding:0 11px;font:11px 'DM Sans',sans-serif;color:#35483d;background:#fff}
+.customer-place-search button{height:39px;border:0;border-radius:6px;background:var(--green);color:#fff;padding:0 13px;font:700 10px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.customer-place-search button:disabled{opacity:.6;cursor:wait}
+.customer-place-results{display:flex;flex-direction:column;border:1px solid #e5ebe6;border-radius:7px;overflow:hidden;margin:0 0 12px;background:#fff}
+.customer-place-result{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid #edf1ee;background:#fff;cursor:pointer}
+.customer-place-result:last-child{border-bottom:0}
+.customer-place-result:hover{background:#f3f8f4}
+.customer-place-result strong{font-size:10px;color:#263a2e}
+.customer-place-result span{font-size:9px;line-height:1.5;color:#77847c;overflow-wrap:anywhere}
+@media(max-width:480px){.customer-place-search{grid-template-columns:1fr}.customer-place-search button{width:100%}}
