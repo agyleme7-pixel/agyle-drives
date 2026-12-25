@@ -33,7 +33,7 @@ export async function signIn(formData: FormData) {
   const claims = data?.claims;
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
   if (appMetadata?.role === "driver") {
-    const { data: driver } = await supabase.from("drivers").select("is_active").eq("user_id", claims.sub).maybeSingle();
+    const { data: driver } = await supabase.from("drivers").select("is_active").eq("user_id", claims?.sub ?? "").maybeSingle();
     if (!driver?.is_active) {
       await supabase.auth.signOut();
       redirect("/login?error=This%20driver%20account%20is%20inactive.%20Contact%20your%20admin");
