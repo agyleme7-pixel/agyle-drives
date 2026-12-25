@@ -242,13 +242,9 @@ export async function createDelivery(formData: FormData) {
 
   let customer_name = entered_customer_name;
   if (customer_id) {
-    const { data } = await supabase.from("customers").select("id,customer_name,latitude,longitude,address,area,city,phone").eq("id", customer_id).maybeSingle();
+    const { data } = await supabase.from("customers").select("id,customer_name").eq("id", customer_id).maybeSingle();
     if (!data) redirect("/deliveries?error=Selected%20customer%20was%20not%20found");
     customer_name = data.customer_name;
-    if (data.latitude !== null && data.longitude !== null) {
-      latitude = data.latitude;
-      longitude = data.longitude;
-    }
   }
   if (!customer_name) redirect("/deliveries?error=Customer%20name%20is%20required");
   if (assigned_driver_id) {
