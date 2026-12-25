@@ -103,8 +103,9 @@ export default function CustomerLocationPicker() {
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search shop name or address"
-        aria-label="Search shop name or address"
+        placeholder="Search customer / shop name or address"
+        aria-label="Search customer / shop name or address"
+        onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); searchPlaces(); } }}
       />
       <button type="button" onClick={searchPlaces} disabled={searching}>{searching ? "Searching…" : "Search places"}</button>
     </div>
