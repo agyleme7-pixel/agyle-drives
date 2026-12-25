@@ -60,8 +60,10 @@ export async function createDriverAccount(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   if (!full_name || !employee_code) redirect("/drivers?error=Driver%20name%20and%20employee%20code%20are%20required");
   if (password.length < 12) redirect("/drivers?error=Password%20must%20be%20at%20least%2012%20characters");
+  const normalizedName = full_name.toLowerCase();
+  const internalEmail = "driver-" + createHash("sha256").update(normalizedName).digest("hex") + "@drivers.agyleme.com";
   const { data, error } = await supabase.functions.invoke("admin-create-driver", {
-    body: { full_name, employee_code, phone, license_number, license_expiry, password },
+    body: { full_name, employee_code, phone, license_number, license_expiry, email: internalEmail, password },
   });
   if (error || !data?.success) {
     const message = data?.error || error?.message || "Could not create driver account";
