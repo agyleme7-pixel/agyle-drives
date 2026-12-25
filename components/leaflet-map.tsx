@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export type MapPoint = { lat: number; lng: number; title: string; description?: string; color?: string };
+export type MapPoint = { lat: number; lng: number; title: string; description?: string; color?: string; label?: string };
 type MapInstance = { setView: (center: [number, number], zoom: number) => MapInstance; fitBounds: (bounds: unknown, options?: unknown) => MapInstance; on: (event: "click", callback: (event: { latlng: { lat: number; lng: number } }) => void) => MapInstance; remove: () => void };
 type Layer = { addTo: (map: MapInstance) => Layer; bindPopup: (content: string) => Layer };
 type LeafletApi = {
   map: (element: HTMLElement, options?: unknown) => MapInstance;
   tileLayer: (url: string, options?: unknown) => Layer;
   circleMarker: (point: [number, number], options?: unknown) => Layer;
+  marker: (point: [number, number], options?: unknown) => Layer;
+  divIcon: (options?: unknown) => unknown;
   polyline: (points: [number, number][], options?: unknown) => Layer;
   latLngBounds: (points: [number, number][]) => unknown;
 };
@@ -67,10 +69,15 @@ export default function LeafletMap({ points, height = 360, onMapClick }: { point
       const valid = points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
       for (const point of valid) {
         const popup = "<strong>" + safe(point.title) + "</strong>" + (point.description ? "<br/>" + safe(point.description) : "");
-        layers.push(L.circleMarker([point.lat, point.lng], {
-          radius: 9, color: point.color || "#176b50", fillColor: point.color || "#176b50",
-          fillOpacity: 0.9, weight: 2,
-        }).addTo(map).bindPopup(popup));
+        if (point.label) {
+          const icon = L.divIcon({ className: "delivery-stop-icon-wrap", html: '<span class="delivery-stop-icon">' + safe(point.label) + '</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
+          layers.push(L.marker([point.lat, point.lng], { icon }).addTo(map).bindPopup(popup));
+        } else {
+          layers.push(L.circleMarker([point.lat, point.lng], {
+            radius: 9, color: point.color || "#176b50", fillColor: point.color || "#176b50",
+            fillOpacity: 0.9, weight: 2,
+          }).addTo(map).bindPopup(popup));
+        }
       }
       if (valid.length > 1) {
         map.fitBounds(L.latLngBounds(valid.map((p) => [p.lat, p.lng] as [number, number])), { padding: [28, 28] });
