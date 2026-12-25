@@ -1,4 +1,3 @@
-"use server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminAccount, signOut } from "@/app/actions";
