@@ -64,13 +64,13 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
           {(deliveryResult.error || customerResult.error || driverResult.error || vehicleResult.error || eventResult.error) && <div className="auth-error">Some delivery data could not be loaded. Please refresh or check database permissions.</div>}
           <div className="module-grid delivery-module-grid">
             <section className="panel">
-              <div className="panel-heading"><div><h2>Create a delivery</h2><p>Enter the destination and assign your team.</p></div></div>
+              <div className="panel-heading"><div><h2>Create a delivery</h2><p>Select a saved shop to reuse its address and map pin, then assign your team.</p></div></div>
               <form action={createDelivery} className="driver-form">
                 <label htmlFor="customer_id">Saved customer (optional)</label>
-                <select id="customer_id" name="customer_id" defaultValue=""><option value="">Select customer (optional)</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.customer_name}{customer.company_name ? " · " + customer.company_name : ""}</option>)}</select>
+                <select id="customer_id" name="customer_id" defaultValue=""><option value="">Select customer (optional)</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.customer_name}{customer.company_name ? " · " + customer.company_name : ""}{customer.latitude !== null && customer.longitude !== null ? " · MAP PIN SAVED" : ""}</option>)}</select>
                 <label htmlFor="customer_name">Customer name *</label><input id="customer_name" name="customer_name" maxLength={160} placeholder="Required if no saved customer is selected" />
                 <label htmlFor="invoice_number">Agyle invoice number *</label><input id="invoice_number" name="invoice_number" required maxLength={100} placeholder="Enter invoice number" />
-                <label htmlFor="delivery_address">Delivery address *</label><textarea id="delivery_address" name="delivery_address" required rows={3} maxLength={1000} placeholder="Building, street, warehouse, landmark..." />
+                <label htmlFor="delivery_address">Delivery address (optional for saved customers)</label><textarea id="delivery_address" name="delivery_address" rows={3} maxLength={1000} placeholder="Leave blank to use the saved customer address..." />
                 <label htmlFor="area">Area</label><input id="area" name="area" maxLength={100} placeholder="e.g. Al Qusais Industrial Area" />
                 <label htmlFor="city">City / Emirate</label><input id="city" name="city" defaultValue="Dubai" maxLength={100} />
                 <label htmlFor="customer_phone">Customer contact number</label><input id="customer_phone" name="customer_phone" type="tel" maxLength={30} placeholder="+971..." />
