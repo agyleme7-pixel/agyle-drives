@@ -16,9 +16,8 @@ export default async function Home() {
   const appMetadata = claims.app_metadata as { role?: string } | undefined;
   if (appMetadata?.role !== "admin") redirect("/unauthorized");
 
-  const [deliveries, drivers, vehicles, customers, pendingResult, todayResult] = await Promise.all([
+  const [deliveries, drivers, vehicles, customers, todayResult] = await Promise.all([
     getCount(supabase, "deliveries"), getCount(supabase, "drivers"), getCount(supabase, "vehicles"), getCount(supabase, "customers"),
-    supabase.from("deliveries").select("*", { count: "exact", head: true }).in("status", ["pending", "assigned"]),
     supabase.from("deliveries").select("*", { count: "exact", head: true }).gte("created_at", new Date(new Date().setHours(0,0,0,0)).toISOString()),
   ]);
   const stats = [
