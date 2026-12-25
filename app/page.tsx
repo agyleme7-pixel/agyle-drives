@@ -4,7 +4,7 @@ import { signOut } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
-async function getCount(client: Awaited<ReturnType<typeof createClient>>, table: "deliveries" | "drivers" | "vehicles") {
+async function getCount(client: Awaited<ReturnType<typeof createClient>>, table: "deliveries" | "drivers" | "vehicles" | "customers") {
   const { count, error } = await client.from(table).select("*", { count: "exact", head: true });
   return error ? 0 : (count ?? 0);
 }
@@ -16,8 +16,8 @@ export default async function Home() {
   const appMetadata = claims.app_metadata as { role?: string } | undefined;
   if (appMetadata?.role !== "admin") redirect("/unauthorized");
 
-  const [deliveries, drivers, vehicles, pendingResult, todayResult] = await Promise.all([
-    getCount(supabase, "deliveries"), getCount(supabase, "drivers"), getCount(supabase, "vehicles"),
+  const [deliveries, drivers, vehicles, customers, pendingResult, todayResult] = await Promise.all([
+    getCount(supabase, "deliveries"), getCount(supabase, "drivers"), getCount(supabase, "vehicles"), getCount(supabase, "customers"),
     supabase.from("deliveries").select("*", { count: "exact", head: true }).in("status", ["pending", "assigned"]),
     supabase.from("deliveries").select("*", { count: "exact", head: true }).gte("created_at", new Date(new Date().setHours(0,0,0,0)).toISOString()),
   ]);
@@ -25,7 +25,7 @@ export default async function Home() {
     { label: "Total Deliveries", value: deliveries.toLocaleString(), note: "All delivery records", icon: "↗" },
     { label: "Registered Drivers", value: drivers.toLocaleString(), note: "Driver profiles", icon: "◎" },
     { label: "Registered Vehicles", value: vehicles.toLocaleString(), note: "Fleet records", icon: "▣" },
-    { label: "Pending Deliveries", value: (pendingResult.count ?? 0).toLocaleString(), note: "Pending or assigned", icon: "◷" },
+    { label: "Registered Customers", value: customers.toLocaleString(), note: "Customer and delivery contacts", icon: "♧" },
   ];
   return (
     <main className="shell"><aside className="sidebar">
