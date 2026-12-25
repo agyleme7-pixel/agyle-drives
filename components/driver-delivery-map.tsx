@@ -24,7 +24,8 @@ export default function DriverDeliveryMap({ deliveries }: { deliveries: Delivery
       lng: item.longitude,
       label: String(index + 1),
       title: "STOP " + (index + 1) + " · " + (item.customer_name || "Customer"),
-      description: "Invoice: " + (item.invoice_number || "—") + "<br/>Phone: " + (item.customer_phone || "—") + "<br/>" + item.delivery_address + "<br/>" + [item.area, item.city].filter(Boolean).join(", "),
+      description: "Invoice: " + (item.invoice_number || "—") + " · Phone: " + (item.customer_phone || "—") + " · " + item.delivery_address + " · " + [item.area, item.city].filter(Boolean).join(", "),
+      actionUrl: "https://www.google.com/maps/dir/?api=1&destination=" + item.latitude + "," + item.longitude + "&travelmode=driving&dir_action=navigate",
     }];
   });
 
