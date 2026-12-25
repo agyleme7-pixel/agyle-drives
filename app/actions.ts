@@ -203,3 +203,50 @@ export async function updateDeliveryStatus(formData: FormData) {
   revalidatePath("/");
   redirect("/deliveries?success=Delivery%20status%20updated");
 }
+
+
+export async function updateDeliveryAssignment(formData: FormData) {
+  const { supabase, userId } = await requireAdmin();
+  const deliveryId = String(formData.get("delivery_id") ?? "").trim();
+  const driverValue = String(formData.get("assigned_driver_id") ?? "").trim();
+  const vehicleValue = String(formData.get("vehicle_id") ?? "").trim();
+  const assigned_driver_id = driverValue || null;
+  const vehicle_id = vehicleValue || null;
+  if (!deliveryId) redirect("/deliveries?error=Invalid%20delivery%20assignment");
+
+  if (assigned_driver_id) {
+    const { data } = await supabase.from("drivers").select("id").eq("id", assigned_driver_id).eq("is_active", true).maybeSingle();
+    if (!data) redirect("/deliveries?error=Selected%20driver%20is%20not%20active");
+  }
+  if (vehicle_id) {
+    const { data } = await supabase.from("vehicles").select("id").eq("id", vehicle_id).eq("is_active", true).maybeSingle();
+    if (!data) redirect("/deliveries?error=Selected%20vehicle%20is%20not%20active");
+  }
+
+  const { data: current, error: readError } = await supabase.from("deliveries")
+    .select("id,status,assigned_driver_id,vehicle_id").eq("id", deliveryId).maybeSingle();
+  if (readError || !current) redirect("/deliveries?error=Delivery%20record%20not%20found");
+  if (["delivered", "failed", "cancelled"].includes(current.status)) {
+    redirect("/deliveries?error=Completed%20or%20closed%20deliveries%20cannot%20be%20reassigned");
+  }
+  if (current.assigned_driver_id === assigned_driver_id && current.vehicle_id === vehicle_id) {
+    redirect("/deliveries?success=No%20assignment%20change%20was%20needed");
+  }
+
+  const nextStatus = assigned_driver_id && current.status === "pending" ? "assigned"
+    : !assigned_driver_id && current.status === "assigned" ? "pending" : current.status;
+  const { error } = await supabase.from("deliveries").update({
+    assigned_driver_id, vehicle_id, status: nextStatus,
+  }).eq("id", deliveryId);
+  if (error) redirect("/deliveries?error=Could%20not%20update%20delivery%20assignment");
+
+  const { error: eventError } = await supabase.from("delivery_events").insert({
+    delivery_id: deliveryId, event_type: "assignment_changed",
+    old_status: current.status, new_status: nextStatus,
+    notes: "Driver and vehicle assignment updated", actor_user_id: userId,
+  });
+  if (eventError) redirect("/deliveries?error=Assignment%20saved%20but%20activity%20log%20failed");
+  revalidatePath("/deliveries");
+  revalidatePath("/");
+  redirect("/deliveries?success=Delivery%20assignment%20updated");
+}
