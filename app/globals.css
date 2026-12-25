@@ -163,3 +163,16 @@
 @media(max-width:600px){.fleet-driver-list{grid-template-columns:1fr}.driver-map-panel{padding:10px}.leaflet-map{min-height:240px}}
 
 .map-navigation-link{display:inline-flex;margin:0 0 10px;color:var(--green);font-size:10px;font-weight:700;text-decoration:none}.map-navigation-link:hover{text-decoration:underline}
+
+
+/* Numbered driver delivery map */
+.delivery-stop-icon-wrap{background:transparent;border:0}
+.delivery-stop-icon{width:34px;height:34px;display:grid;place-items:center;border:3px solid #fff;border-radius:50%;background:#176b50;color:#fff;font:800 12px Manrope,sans-serif;box-shadow:0 2px 9px rgba(0,0,0,.28)}
+.driver-delivery-map-section{margin:0 0 24px;border:1px solid #e5ebe6;border-radius:9px;padding:14px}
+.driver-delivery-map-section .driver-delivery-heading{margin-top:0}
+.delivery-map-legend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;color:#849088;font-size:9px}
+.delivery-map-legend b{color:#176b50}
+.start-drive-link{background:#edf6f0;border-radius:5px;padding:8px 10px;margin:12px 0 4px}
+.driver-complete-form{margin-top:10px}
+.driver-complete-form button{width:100%;height:38px;border:0;border-radius:6px;background:#176b50;color:#fff;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
+@media(max-width:600px){.driver-delivery-map-section{padding:10px}.delivery-map-legend{flex-direction:column;gap:5px}}
