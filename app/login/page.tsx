@@ -13,10 +13,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return <main className="auth-page"><section className="auth-card">
     <div className="brand auth-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
     <div className="eyebrow">AGYLE MIDDLE EAST · DUBAI, UAE</div><h1>Welcome back</h1>
-    <p className="auth-description">Sign in to your delivery operations workspace.</p>
+    <p className="auth-description">Admins use their work email. Drivers use their registered full name — no email required.</p>
     {params.error && <div className="auth-error" role="alert">{params.error}</div>}{params.success && <div className="success-message" role="status">{params.success}</div>}
     <form action={signIn} className="login-form">
-      <label htmlFor="email">Work email</label><input id="email" name="email" type="email" autoComplete="username" placeholder="name@agyleme.com" required />
+      <label htmlFor="identifier">Admin email or Driver name</label><input id="identifier" name="identifier" type="text" autoComplete="username" placeholder="Enter your email or full driver name" required />
       <label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />
       <button type="submit">Sign in <span>→</span></button>
     </form><div style={{ textAlign: "right", marginTop: 13, fontSize: 11 }}><a href="/forgot-password" style={{ color: "var(--green)", fontWeight: 700 }}>Forgot password?</a></div><div className="auth-foot">Authorised Agyle staff only · Secure sign-in</div>
