@@ -18,6 +18,8 @@ export default function CustomerLocationPicker() {
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [selectedPlace, setSelectedPlace] = useState("");
+  const [googleLink, setGoogleLink] = useState("");
+  const [resolvingLink, setResolvingLink] = useState(false);
 
   const handleMapClick = useCallback((latitude: number, longitude: number) => {
     setLocation({ lat: Number(latitude.toFixed(6)), lng: Number(longitude.toFixed(6)) });
@@ -57,6 +59,23 @@ export default function CustomerLocationPicker() {
     }
   }
 
+  async function resolveGoogleLink(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setResolvingLink(true);
+    setSearchError("");
+    try {
+      const response = await fetch("/api/google-maps-location", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: googleLink.trim() }) });
+      const data = await response.json() as { latitude?: number; longitude?: number; label?: string; error?: string };
+      if (!response.ok || typeof data.latitude !== "number" || typeof data.longitude !== "number") throw new Error(data.error || "Could not find coordinates in this Google Maps link.");
+      setLocation({ lat: Number(data.latitude.toFixed(6)), lng: Number(data.longitude.toFixed(6)) });
+      setSelectedPlace(data.label || "Google Maps location");
+      setResults([]);
+      setSearchError("");
+    } catch (error) {
+      setSearchError(error instanceof Error ? error.message : "Could not read Google Maps link.");
+    } finally { setResolvingLink(false); }
+  }
+
   function choosePlace(place: PlaceResult) {
     const lat = Number(place.lat);
     const lng = Number(place.lon);
@@ -91,6 +110,11 @@ export default function CustomerLocationPicker() {
       />
       <button type="submit" disabled={searching}>{searching ? "Searching…" : "Search places"}</button>
     </form>
+    <div className="customer-map-divider">OR PASTE GOOGLE MAPS LINK</div>
+    <form onSubmit={resolveGoogleLink} className="customer-place-search">
+      <input type="url" value={googleLink} onChange={(event) => setGoogleLink(event.target.value)} placeholder="https://maps.app.goo.gl/..." aria-label="Google Maps share link" required />
+      <button type="submit" disabled={resolvingLink}>{resolvingLink ? "Getting location…" : "Use link"}</button>
+    </form>
     {searchError && <div className="auth-error" role="status">{searchError}</div>}
     {results.length > 0 && <div className="customer-place-results" role="listbox" aria-label="Location search results">
       {results.map((place) => (
@@ -112,6 +136,6 @@ export default function CustomerLocationPicker() {
     <input type="hidden" name="longitude" value={location?.lng ?? ""} />
     <div className="customer-pin-status">{location ? "Shop pin saved · " + location.lat + ", " + location.lng : "No map pin selected yet. Address lookup will be used as a fallback."}</div>
     {location && <button type="button" className="logout-button" onClick={() => { setLocation(null); setSelectedPlace(""); }}>Clear map pin</button>}
-    <small className="map-attribution-note">Search data © OpenStreetMap contributors · Search is limited to one request per click.</small>
+    <small className="map-attribution-note">Search data © OpenStreetMap contributors.</small>
   </div>;
 }
