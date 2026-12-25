@@ -21,7 +21,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
   if (appMetadata?.role !== "admin") redirect("/unauthorized");
 
   const [deliveryResult, customerResult, driverResult, vehicleResult, eventResult, params] = await Promise.all([
-    supabase.from("deliveries").select("id, delivery_number, customer_id, assigned_driver_id, vehicle_id, status, priority, delivery_address, area, city, scheduled_date, scheduled_from, scheduled_to, customer_phone, reference_number, delivered_at, created_at").order("created_at", { ascending: false }).limit(200),
+    supabase.from("deliveries").select("id, delivery_number, customer_id, customer_name, invoice_number, assigned_driver_id, vehicle_id, status, priority, delivery_address, area, city, scheduled_date, scheduled_from, scheduled_to, customer_phone, reference_number, delivered_at, created_at").order("created_at", { ascending: false }).limit(200),
     supabase.from("customers").select("id, customer_name, company_name, phone, address, area, city").order("customer_name"),
     supabase.from("drivers").select("id, full_name, employee_code, is_active, is_on_duty").order("full_name"),
     supabase.from("vehicles").select("id, registration_number, make, model, is_active").order("registration_number"),
