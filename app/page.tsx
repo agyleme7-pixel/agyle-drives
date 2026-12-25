@@ -13,7 +13,8 @@ const closedStatuses = ["delivered", "failed", "cancelled"];
 
 export default async function Home() {
   const supabase = await createClient();
-  const { data: { claims }, error } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
   if (error || !claims?.sub) redirect("/login");
   const appMetadata = claims.app_metadata as { role?: string } | undefined;
   if (appMetadata?.role !== "admin") redirect("/unauthorized");
