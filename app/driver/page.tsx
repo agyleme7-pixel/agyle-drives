@@ -21,15 +21,14 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
 
   const [driverResult, deliveryResult, params] = await Promise.all([
     supabase.from("drivers").select("id,full_name,employee_code,phone,license_number,license_expiry,is_active").eq("user_id", claims.sub).maybeSingle(),
-    supabase.from("deliveries").select("id,delivery_number,customer_name,invoice_number,delivery_address,area,city,customer_phone,scheduled_date,scheduled_from,scheduled_to,status,priority,delivery_notes,delivered_at").order("scheduled_date", { ascending: true }).limit(100),
+    supabase.from("deliveries").select("id,delivery_number,customer_name,invoice_number,delivery_address,area,city,customer_phone,scheduled_date,scheduled_from,scheduled_to,status,priority,delivery_notes,delivered_at").in("status", ["pending","assigned","picked_up","in_transit"]).order("scheduled_date", { ascending: true }),
     searchParams,
   ]);
   const driver = driverResult.data;
   if (driverResult.error || !driver) {
     return <main className="auth-page"><section className="auth-card"><h1>Driver workspace</h1><div className="auth-error">Your driver profile could not be loaded. Please contact your administrator.</div><form action={signOut}><button className="logout-button" type="submit">Sign out</button></form></section></main>;
   }
-  const deliveries = (deliveryResult.data ?? []).filter((item) => ["pending","assigned","picked_up","in_transit"].includes(item.status));
-  const completedCount = (deliveryResult.data ?? []).filter((item) => ["delivered","failed"].includes(item.status)).length;
+  const deliveries = deliveryResult.data ?? [];
 
   return (
     <main className="auth-page driver-workspace-page">
@@ -79,7 +78,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
               </article>;
             })}
           </div>}
-        <div className="driver-completed-note">{completedCount} completed / failed deliveries in recent records</div>
+        
         <form action={signOut}><button className="logout-button" type="submit" style={{ marginTop: 18 }}>Sign out</button></form>
       </section>
       <div className="auth-copyright">© {new Date().getFullYear()} AGYLE MIDDLE EAST GENERAL TRADING LLC</div>
