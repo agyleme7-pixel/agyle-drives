@@ -177,18 +177,40 @@ export async function createCustomer(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const address = String(formData.get("address") ?? "").trim();
   const area = String(formData.get("area") ?? "").trim();
-  const city = String(formData.get("city") ?? "").trim();
+  const city = String(formData.get("city") ?? "").trim() || "Dubai";
   const notes = String(formData.get("notes") ?? "").trim();
-  if (!customer_name) redirect("/customers?error=Customer%20name%20is%20required");
+  const latValue = String(formData.get("latitude") ?? "").trim();
+  const lngValue = String(formData.get("longitude") ?? "").trim();
+  let latitude = latValue ? Number(latValue) : null;
+  let longitude = lngValue ? Number(lngValue) : null;
+  if (!customer_name) redirect("/customers?error=Customer%20or%20shop%20name%20is%20required");
+  if ((latitude === null) !== (longitude === null) ||
+      (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) ||
+      (longitude !== null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
+    redirect("/customers?error=Enter%20valid%20latitude%20and%20longitude%20together");
+  }
+  if (latitude === null && address) {
+    try {
+      const query = [address, area, city, "United Arab Emirates"].filter(Boolean).join(", ");
+      const response = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(query), {
+        headers: { "User-Agent": "AGYLE-DRIVES/1.0" }, cache: "no-store",
+      });
+      if (response.ok) {
+        const results = await response.json() as Array<{ lat: string; lon: string }>;
+        if (results[0]) { latitude = Number(results[0].lat); longitude = Number(results[0].lon); }
+      }
+    } catch { /* Save the customer even if address geocoding is unavailable. */ }
+  }
   const { error } = await supabase.from("customers").insert({
     customer_name, company_name: company_name || null, phone: phone || null,
     email: email || null, address: address || null, area: area || null,
-    city: city || null, notes: notes || null,
+    city, latitude, longitude, notes: notes || null,
   });
   if (error) redirect("/customers?error=Could%20not%20save%20customer");
   revalidatePath("/customers");
+  revalidatePath("/deliveries");
   revalidatePath("/");
-  redirect("/customers?success=Customer%20added%20successfully");
+  redirect("/customers?success=" + encodeURIComponent(latitude !== null ? "Customer saved with map location" : "Customer saved. Add map coordinates if the address could not be located"));
 }
 
 const deliveryStatuses = ["pending", "assigned", "picked_up", "in_transit", "delivered", "failed", "cancelled", "rescheduled"] as const;
@@ -220,9 +242,13 @@ export async function createDelivery(formData: FormData) {
 
   let customer_name = entered_customer_name;
   if (customer_id) {
-    const { data } = await supabase.from("customers").select("id,customer_name").eq("id", customer_id).maybeSingle();
+    const { data } = await supabase.from("customers").select("id,customer_name,latitude,longitude,address,area,city,phone").eq("id", customer_id).maybeSingle();
     if (!data) redirect("/deliveries?error=Selected%20customer%20was%20not%20found");
     customer_name = data.customer_name;
+    if (data.latitude !== null && data.longitude !== null) {
+      latitude = data.latitude;
+      longitude = data.longitude;
+    }
   }
   if (!customer_name) redirect("/deliveries?error=Customer%20name%20is%20required");
   if (assigned_driver_id) {
@@ -238,17 +264,26 @@ export async function createDelivery(formData: FormData) {
   const status = assigned_driver_id ? "assigned" : "pending";
   let latitude: number | null = null;
   let longitude: number | null = null;
-  try {
-    const addressQuery = [delivery_address, area, city, "United Arab Emirates"].filter(Boolean).join(", ");
-    const geoResponse = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(addressQuery), {
-      headers: { "User-Agent": "AGYLE-DRIVES/1.0" }, cache: "no-store",
-    });
-    if (geoResponse.ok) {
-      const geoResults = await geoResponse.json() as Array<{ lat: string; lon: string }>;
-      if (geoResults[0]) { latitude = Number(geoResults[0].lat); longitude = Number(geoResults[0].lon); }
+  // Reuse the saved shop pin first; geocode the delivery address only for manual/unsaved customers.
+  if (customer_id) {
+    const { data: savedCustomer } = await supabase.from("customers")
+      .select("latitude,longitude").eq("id", customer_id).maybeSingle();
+    if (savedCustomer?.latitude !== null && savedCustomer?.longitude !== null && savedCustomer) {
+      latitude = savedCustomer.latitude;
+      longitude = savedCustomer.longitude;
     }
-  } catch {
-    // Delivery creation must still work if address lookup is temporarily unavailable.
+  }
+  if (latitude === null && delivery_address) {
+    try {
+      const addressQuery = [delivery_address, area, city, "United Arab Emirates"].filter(Boolean).join(", ");
+      const geoResponse = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(addressQuery), {
+        headers: { "User-Agent": "AGYLE-DRIVES/1.0" }, cache: "no-store",
+      });
+      if (geoResponse.ok) {
+        const geoResults = await geoResponse.json() as Array<{ lat: string; lon: string }>;
+        if (geoResults[0]) { latitude = Number(geoResults[0].lat); longitude = Number(geoResults[0].lon); }
+      }
+    } catch { /* Delivery creation must still work if address lookup is unavailable. */ }
   }
   const { data: delivery, error } = await supabase.from("deliveries").insert({
     delivery_number, customer_id, customer_name, invoice_number, assigned_driver_id, vehicle_id, status,
