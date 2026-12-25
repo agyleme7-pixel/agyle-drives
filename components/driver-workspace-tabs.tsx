@@ -50,28 +50,12 @@ export default function DriverWorkspaceTabs({
         {activeTab === "deliveries" && <span>{invoiceCount} invoice{invoiceCount === 1 ? "" : "s"}</span>}
       </div>
       <div
-        id="driver-panel-deliveries"
+        id={"driver-panel-" + activeTab}
         role="tabpanel"
-        aria-labelledby="driver-tab-deliveries"
-        hidden={activeTab !== "deliveries"}
+        aria-labelledby={"driver-tab-" + activeTab}
+        className="driver-fullscreen-panel"
       >
-        {deliveriesContent}
-      </div>
-      <div
-        id="driver-panel-map"
-        role="tabpanel"
-        aria-labelledby="driver-tab-map"
-        hidden={activeTab !== "map"}
-      >
-        {mapContent}
-      </div>
-      <div
-        id="driver-panel-pending"
-        role="tabpanel"
-        aria-labelledby="driver-tab-pending"
-        hidden={activeTab !== "pending"}
-      >
-        {pendingContent}
+        {activeTab === "deliveries" ? deliveriesContent : activeTab === "map" ? mapContent : pendingContent}
       </div>
     </section>
   );
