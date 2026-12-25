@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export type MapPoint = { lat: number; lng: number; title: string; description?: string; color?: string; label?: string; actionUrl?: string };
+export type MapPoint = { lat: number; lng: number; title: string; description?: string; color?: string; label?: string; actionUrl?: string; currentLocation?: boolean };
 type MapInstance = { setView: (center: [number, number], zoom: number) => MapInstance; fitBounds: (bounds: unknown, options?: unknown) => MapInstance; on: (event: "click", callback: (event: { latlng: { lat: number; lng: number } }) => void) => MapInstance; remove: () => void };
 type Layer = { addTo: (map: MapInstance) => Layer; bindPopup: (content: string) => Layer };
 type LeafletApi = {
@@ -56,7 +56,7 @@ export default function LeafletMap({ points, height = 360, onMapClick }: { point
   const [error, setError] = useState("");
   useEffect(() => {
     let cancelled = false;
-    let layers: Layer[] = [];
+    const layers: Layer[] = [];
     loadLeaflet().then((L) => {
       if (cancelled || !elementRef.current) return;
       const map = L.map(elementRef.current, { scrollWheelZoom: true }).setView([25.2048, 55.2708], 10);
@@ -69,7 +69,10 @@ export default function LeafletMap({ points, height = 360, onMapClick }: { point
       const valid = points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
       for (const point of valid) {
         const popup = '<div class="delivery-map-popup"><strong>' + safe(point.title) + '</strong>' + (point.description ? '<div class="delivery-map-popup-details">' + safe(point.description).replaceAll("&lt;br/&gt;", "<br/>") + '</div>' : "") + (point.actionUrl ? '<a class="delivery-map-popup-action" href="' + safe(point.actionUrl) + '" target="_blank" rel="noopener noreferrer">Start Drive · Open Google Maps ↗</a>' : "") + '</div>';
-        if (point.label) {
+        if (point.currentLocation) {
+          const icon = L.divIcon({ className: "driver-current-icon-wrap", html: '<span class="driver-current-icon"><i></i>YOU</span>', iconSize: [48, 48], iconAnchor: [24, 24] });
+          layers.push(L.marker([point.lat, point.lng], { icon, zIndexOffset: 1000 }).addTo(map).bindPopup(popup));
+        } else if (point.label) {
           const icon = L.divIcon({ className: "delivery-stop-icon-wrap", html: '<span class="delivery-stop-icon">' + safe(point.label) + '</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
           layers.push(L.marker([point.lat, point.lng], { icon }).addTo(map).bindPopup(popup));
         } else {
@@ -88,7 +91,7 @@ export default function LeafletMap({ points, height = 360, onMapClick }: { point
     }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Map unavailable"));
     return () => {
       cancelled = true;
-      layers = [];
+      layers.length = 0;
       mapRef.current?.remove();
       mapRef.current = null;
     };
