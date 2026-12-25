@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -15,16 +15,29 @@ async function requireAdmin() {
 }
 
 export async function signIn(formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const identifier = String(formData.get("identifier") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!email || !password) redirect("/login?error=Please%20enter%20your%20email%20and%20password");
+  if (!identifier || !password) redirect("/login?error=Enter%20your%20email%20or%20driver%20name%20and%20password");
+
+  // Admins continue to use their email. Driver names map to a private,
+  // deterministic Supabase Auth email that is never shown to the driver.
+  const normalizedName = identifier.normalize("NFKC").trim().replace(/\\s+/g, " ").toLowerCase();
+  const email = identifier.includes("@")
+    ? identifier.toLowerCase()
+    : "driver-" + createHash("sha256").update(normalizedName).digest("hex") + "@drivers.agyleme.com";
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect("/login?error=Invalid%20email%20or%20password");
+  if (error) redirect("/login?error=Invalid%20name%2Femail%20or%20password");
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
   if (appMetadata?.role === "driver") {
+    const { data: driver } = await supabase.from("drivers").select("is_active").eq("user_id", claims.sub).maybeSingle();
+    if (!driver?.is_active) {
+      await supabase.auth.signOut();
+      redirect("/login?error=This%20driver%20account%20is%20inactive.%20Contact%20your%20admin");
+    }
     revalidatePath("/", "layout");
     redirect("/driver");
   }
@@ -39,18 +52,16 @@ export async function signIn(formData: FormData) {
 
 export async function createDriverAccount(formData: FormData) {
   const { supabase } = await requireAdmin();
-  const full_name = String(formData.get("full_name") ?? "").trim();
+  const full_name = String(formData.get("full_name") ?? "").normalize("NFKC").trim().replace(/\\s+/g, " ");
   const employee_code = String(formData.get("employee_code") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   const license_number = String(formData.get("license_number") ?? "").trim();
   const license_expiry = String(formData.get("license_expiry") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   if (!full_name || !employee_code) redirect("/drivers?error=Driver%20name%20and%20employee%20code%20are%20required");
-  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) redirect("/drivers?error=Enter%20a%20valid%20driver%20email");
   if (password.length < 12) redirect("/drivers?error=Password%20must%20be%20at%20least%2012%20characters");
   const { data, error } = await supabase.functions.invoke("admin-create-driver", {
-    body: { full_name, employee_code, phone, license_number, license_expiry, email, password },
+    body: { full_name, employee_code, phone, license_number, license_expiry, password },
   });
   if (error || !data?.success) {
     const message = data?.error || error?.message || "Could not create driver account";
@@ -58,7 +69,7 @@ export async function createDriverAccount(formData: FormData) {
   }
   revalidatePath("/drivers");
   revalidatePath("/");
-  redirect("/drivers?success=" + encodeURIComponent("Driver account created for " + email));
+  redirect("/drivers?success=" + encodeURIComponent("Driver login created for " + full_name));
 }
 
 export async function createDriver(formData: FormData) {
