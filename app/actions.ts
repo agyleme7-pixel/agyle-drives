@@ -12,9 +12,9 @@ export async function signIn(formData: FormData) {
   if (error) redirect("/login?error=Invalid%20email%20or%20password");
   const { data: { claims } } = await supabase.auth.getClaims();
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
-  if (!["admin", "dispatcher", "driver"].includes(appMetadata?.role ?? "")) {
+  if (appMetadata?.role !== "admin") {
     await supabase.auth.signOut();
-    redirect("/login?error=Your%20account%20does%20not%20have%20an%20application%20role");
+    redirect("/login?error=This%20web%20dashboard%20is%20currently%20for%20admins%20only");
   }
   revalidatePath("/", "layout");
   redirect("/");
