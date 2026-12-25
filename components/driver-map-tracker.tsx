@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 type Props = { driverId: string; deliveryId: string | null; initialOnDuty: boolean };
-export default function DriverMapTracker({ driverId, deliveryId, destination, initialOnDuty }: Props) {
+export default function DriverMapTracker({ driverId, deliveryId, initialOnDuty }: Props) {
   const [tracking, setTracking] = useState(initialOnDuty);
   const [gpsActive, setGpsActive] = useState(false);
   const [message, setMessage] = useState(initialOnDuty ? "Duty is on. Start GPS sharing to send your location." : "Location sharing is off.");
