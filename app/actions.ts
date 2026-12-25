@@ -53,6 +53,28 @@ export async function createDriver(formData: FormData) {
   redirect("/drivers?success=Driver%20added%20successfully");
 }
 
+
+export async function createAdminAccount(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    redirect("/admins?error=Enter%20a%20valid%20email%20address");
+  }
+  if (password.length < 12) {
+    redirect("/admins?error=Password%20must%20be%20at%20least%2012%20characters");
+  }
+  const { data, error } = await supabase.functions.invoke("admin-create-user", {
+    body: { email, password },
+  });
+  if (error || !data?.success) {
+    const message = data?.error || error?.message || "Could not create admin account";
+    redirect("/admins?error=" + encodeURIComponent(message).slice(0, 450));
+  }
+  revalidatePath("/admins");
+  redirect("/admins?success=" + encodeURIComponent("Admin account created for " + email));
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
