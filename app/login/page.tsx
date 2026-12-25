@@ -8,7 +8,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
-  if (claims?.sub) redirect(appMetadata?.role === "admin" ? "/" : "/unauthorized");
+  if (claims?.sub) redirect(appMetadata?.role === "admin" ? "/" : appMetadata?.role === "driver" ? "/driver" : "/unauthorized");
   const params = await searchParams;
   return <main className="auth-page"><section className="auth-card">
     <div className="brand auth-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
