@@ -1,0 +1,22 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { signIn } from "@/app/actions";
+export const dynamic = "force-dynamic";
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const supabase = await createClient();
+  const { data: { claims } } = await supabase.auth.getClaims();
+  if (claims?.sub) redirect(claims.app_metadata?.role === "admin" ? "/" : "/unauthorized");
+  const params = await searchParams;
+  return <main className="auth-page"><section className="auth-card">
+    <div className="brand auth-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
+    <div className="eyebrow">AGYLE MIDDLE EAST · DUBAI, UAE</div><h1>Welcome back</h1>
+    <p className="auth-description">Sign in to your delivery operations workspace.</p>
+    {params.error && <div className="auth-error" role="alert">{params.error}</div>}
+    <form action={signIn} className="login-form">
+      <label htmlFor="email">Work email</label><input id="email" name="email" type="email" autoComplete="username" placeholder="name@agyleme.com" required />
+      <label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />
+      <button type="submit">Sign in <span>→</span></button>
+    </form><div className="auth-foot">Authorised Agyle staff only · Secure sign-in</div>
+  </section><div className="auth-copyright">© {new Date().getFullYear()} AGYLE MIDDLE EAST GENERAL TRADING LLC</div></main>;
+}
