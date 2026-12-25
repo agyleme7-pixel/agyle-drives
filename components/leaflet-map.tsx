@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 export type MapPoint = { lat: number; lng: number; title: string; description?: string; color?: string };
-type MapInstance = { setView: (center: [number, number], zoom: number) => MapInstance; fitBounds: (bounds: unknown, options?: unknown) => MapInstance; remove: () => void };
+type MapInstance = { setView: (center: [number, number], zoom: number) => MapInstance; fitBounds: (bounds: unknown, options?: unknown) => MapInstance; on: (event: "click", callback: (event: { latlng: { lat: number; lng: number } }) => void) => MapInstance; remove: () => void };
 type Layer = { addTo: (map: MapInstance) => Layer; bindPopup: (content: string) => Layer };
 type LeafletApi = {
   map: (element: HTMLElement, options?: unknown) => MapInstance;
@@ -48,7 +48,7 @@ function loadLeaflet(): Promise<LeafletApi> {
   return leafletPromise;
 }
 
-export default function LeafletMap({ points, height = 360 }: { points: MapPoint[]; height?: number }) {
+export default function LeafletMap({ points, height = 360, onMapClick }: { points: MapPoint[]; height?: number; onMapClick?: (latitude: number, longitude: number) => void }) {
   const elementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapInstance | null>(null);
   const [error, setError] = useState("");
@@ -63,6 +63,7 @@ export default function LeafletMap({ points, height = 360 }: { points: MapPoint[
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
+      if (onMapClick) map.on("click", (event) => onMapClick(event.latlng.lat, event.latlng.lng));
       const valid = points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
       for (const point of valid) {
         const popup = "<strong>" + safe(point.title) + "</strong>" + (point.description ? "<br/>" + safe(point.description) : "");
@@ -84,7 +85,7 @@ export default function LeafletMap({ points, height = 360 }: { points: MapPoint[
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [points]);
+  }, [points, onMapClick]);
   return <div className="leaflet-map-wrap">
     <div ref={elementRef} className="leaflet-map" style={{ height }} />
     {error && <div className="map-load-error">{error}. Check your internet connection.</div>}
