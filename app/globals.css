@@ -130,3 +130,34 @@
 .driver-status-form button{border:0;border-radius:5px;background:var(--green);color:#fff;padding:0 14px;font:700 10px 'DM Sans',sans-serif}
 .driver-completed-note{font-size:9px;color:#89958e;margin-top:13px}
 @media(max-width:600px){.driver-workspace-card{padding:23px 17px}.driver-status-form{grid-template-columns:1fr 1fr}.driver-status-form input{grid-column:1/-1;grid-row:2}.driver-status-form button{grid-column:2;grid-row:1}.driver-customer{flex-direction:column;gap:4px}}
+
+/* Live map and GPS tracking */
+.leaflet-map-wrap{position:relative;width:100%;overflow:hidden;border:1px solid #e5ebe6;border-radius:9px;background:#eef2ef}
+.leaflet-map{width:100%;min-height:220px;z-index:1}
+.map-attribution-note{position:absolute;bottom:4px;right:6px;background:rgba(255,255,255,.85);font-size:8px;color:#65736a;padding:3px 5px;border-radius:3px;z-index:400}
+.map-load-error{padding:12px;color:#9a4c3b;font-size:11px}
+.driver-map-panel{border:1px solid #e5ebe6;border-radius:9px;padding:14px;margin:0 0 24px}
+.driver-map-head,.fleet-map-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.driver-map-head h2{font:800 14px Manrope,sans-serif;margin:0 0 5px}
+.driver-map-head p{font-size:10px;color:#77847c;margin:0}
+.gps-pill{font-size:8px;letter-spacing:.6px;padding:6px 8px;border-radius:20px;background:#f0f2f0;color:#6c7771}
+.gps-on{background:#e6f4eb;color:#176b50}
+.driver-map-actions{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.driver-map-actions button{background:var(--green);color:white;border:0;border-radius:6px;padding:10px 13px;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
+.driver-map-actions button.stop-gps-button{background:#8b4c3f}
+.driver-map-actions button:disabled{opacity:.6}
+.driver-map-actions span{font-size:9px;color:#758179}
+.map-empty{background:#f5f8f5;border-radius:7px;padding:22px;text-align:center;color:#77847c;font-size:10px}
+.map-privacy{font-size:9px;line-height:1.6;color:#8a958e;margin:10px 0 0}
+.fleet-map-toolbar{margin:0 0 12px}
+.fleet-map-toolbar>div{display:flex;flex-direction:column;gap:4px}
+.fleet-map-toolbar b{font-size:11px}.fleet-map-toolbar span,.fleet-map-toolbar small{font-size:9px;color:#87928b}
+.fleet-driver-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
+.fleet-driver-row{display:flex;align-items:center;gap:9px;border:1px solid #edf1ee;border-radius:7px;padding:10px;min-width:0}
+.fleet-driver-row>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.fleet-driver-row b{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fleet-driver-row small{font-size:8px;color:#87928b}
+.fleet-driver-row strong{font-size:7px;color:#738078;white-space:nowrap}
+.fleet-dot{width:9px;height:9px;border-radius:50%;background:#9aa39e;flex-shrink:0}
+.fleet-dot-live{background:#23845e;box-shadow:0 0 0 4px #e3f2e9}
+@media(max-width:600px){.fleet-driver-list{grid-template-columns:1fr}.driver-map-panel{padding:10px}.leaflet-map{min-height:240px}}
