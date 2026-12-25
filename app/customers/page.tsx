@@ -13,7 +13,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   if (appMetadata?.role !== "admin") redirect("/unauthorized");
 
   const [{ data: customers, error }, params] = await Promise.all([
-    supabase.from("customers").select("id, customer_name, company_name, phone, email, address, area, city, notes, created_at").order("created_at", { ascending: false }),
+    supabase.from("customers").select("id, customer_name, company_name, phone, email, address, area, city, latitude, longitude, notes, created_at").order("created_at", { ascending: false }),
     searchParams,
   ]);
   const rows = customers ?? [];
@@ -28,7 +28,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <a className="nav-item" href="/drivers">♙ <span>Drivers</span></a>
         <a className="nav-item" href="/vehicles">▣ <span>Vehicles</span></a>
         <a className="nav-item active" href="/customers">♧ <span>Customers</span></a>
-        <div className="nav-item muted">⌖ <span>Live Tracking</span><small>PLANNED</small></div>
+        <a className="nav-item" href="/live-tracking">⌖ <span>Live Tracking</span></a>
         <div className="sidebar-bottom"><div className="status-dot" /><span>Secure admin session</span><small>v0.5.0</small></div>
       </aside>
       <section className="main">
@@ -47,17 +47,19 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 <label htmlFor="email">Email</label><input id="email" name="email" type="email" maxLength={254} placeholder="name@company.com" />
                 <label htmlFor="address">Delivery address</label><textarea id="address" name="address" rows={3} maxLength={1000} placeholder="Building, street, warehouse, landmark..." />
                 <label htmlFor="area">Area</label><input id="area" name="area" maxLength={100} placeholder="e.g. Al Qusais" />
-                <label htmlFor="city">City / Emirate</label><input id="city" name="city" maxLength={100} placeholder="e.g. Dubai" />
+                <label htmlFor="city">City / Emirate</label><input id="city" name="city" defaultValue="Dubai" maxLength={100} placeholder="e.g. Dubai" />
+                <div className="time-pair"><div><label htmlFor="latitude">Map latitude (optional)</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" placeholder="25.2048" /></div><div><label htmlFor="longitude">Map longitude (optional)</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" placeholder="55.2708" /></div></div>
+                <p className="form-note">Enter exact map coordinates if available. Otherwise, the app will try to locate the shop from its address.</p>
                 <label htmlFor="notes">Notes</label><textarea id="notes" name="notes" rows={3} maxLength={1000} placeholder="Delivery instructions or other notes" />
                 <button type="submit">Save customer <span>→</span></button>
               </form>
-              <p className="form-note">Customer coordinates can be added when map pin selection is implemented. Keep delivery access instructions in Notes.</p>
+              <p className="form-note">Shop coordinates are saved with the customer and copied into each delivery for driver navigation.</p>
             </section>
             <section className="panel">
               <div className="panel-heading"><div><h2>Customer directory</h2><p>Customer contact and delivery details from Supabase.</p></div></div>
               {error ? <div className="auth-error">Could not load customers. Check database permissions.</div> : rows.length === 0 ? <div className="empty-state"><strong>No customers added yet</strong><p>Add your first customer using the form.</p></div> :
                 <div className="table-wrap"><table className="data-table"><thead><tr><th>CUSTOMER</th><th>CONTACT</th><th>DELIVERY LOCATION</th><th>ADDED</th></tr></thead><tbody>
-                  {rows.map((customer) => <tr key={customer.id}><td><strong>{customer.customer_name}</strong><small>{customer.company_name || "Individual customer"}</small></td><td>{customer.phone || "—"}<small>{customer.email || ""}</small></td><td><strong>{[customer.area, customer.city].filter(Boolean).join(", ") || "Location not entered"}</strong><small>{customer.address || ""}</small></td><td>{new Date(customer.created_at).toLocaleDateString("en-AE")}</td></tr>)}
+                  {rows.map((customer) => <tr key={customer.id}><td><strong>{customer.customer_name}</strong><small>{customer.company_name || "Individual customer"}</small></td><td>{customer.phone || "—"}<small>{customer.email || ""}</small></td><td><strong>{[customer.area, customer.city].filter(Boolean).join(", ") || "Location not entered"}</strong><small>{customer.address || ""}</small>{customer.latitude !== null && customer.longitude !== null ? <small><a href={"https://www.google.com/maps/search/?api=1&query=" + customer.latitude + "," + customer.longitude} target="_blank" rel="noreferrer">Open shop map ↗</a></small> : <small>Map pin not saved</small>}</td><td>{new Date(customer.created_at).toLocaleDateString("en-AE")}</td></tr>)}
                 </tbody></table></div>}
             </section>
           </div>
