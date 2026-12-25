@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import LeafletMap, { type MapPoint } from "@/components/leaflet-map";
 
 type PlaceResult = {
@@ -25,7 +25,7 @@ export default function CustomerLocationPicker() {
     setResults([]);
   }, []);
 
-  async function searchPlaces(event: React.FormEvent<HTMLFormElement>) {
+  async function searchPlaces(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const term = query.trim();
     if (term.length < 3) {
@@ -40,7 +40,7 @@ export default function CustomerLocationPicker() {
         format: "jsonv2",
         addressdetails: "1",
         limit: "6",
-        q: [term, "Dubai", "United Arab Emirates"].join(", "),
+        q: [term, "United Arab Emirates"].join(", "),
       });
       const response = await fetch("https://nominatim.openstreetmap.org/search?" + params.toString(), {
         headers: { Accept: "application/json" },
