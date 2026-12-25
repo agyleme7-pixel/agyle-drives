@@ -24,9 +24,13 @@ export async function signIn(formData: FormData) {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
+  if (appMetadata?.role === "driver") {
+    revalidatePath("/", "layout");
+    redirect("/driver");
+  }
   if (appMetadata?.role !== "admin") {
     await supabase.auth.signOut();
-    redirect("/login?error=This%20web%20dashboard%20is%20currently%20for%20admins%20only");
+    redirect("/login?error=This%20account%20does%20not%20have%20dashboard%20access");
   }
   revalidatePath("/", "layout");
   redirect("/");
