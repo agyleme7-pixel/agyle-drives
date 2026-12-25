@@ -197,6 +197,8 @@ type DeliveryStatus = (typeof deliveryStatuses)[number];
 export async function createDelivery(formData: FormData) {
   const { supabase, userId } = await requireAdmin();
   const customer_id = String(formData.get("customer_id") ?? "").trim() || null;
+  const entered_customer_name = String(formData.get("customer_name") ?? "").trim();
+  const invoice_number = String(formData.get("invoice_number") ?? "").trim();
   const assigned_driver_id = String(formData.get("assigned_driver_id") ?? "").trim() || null;
   const vehicle_id = String(formData.get("vehicle_id") ?? "").trim() || null;
   const delivery_address = String(formData.get("delivery_address") ?? "").trim();
@@ -212,13 +214,17 @@ export async function createDelivery(formData: FormData) {
   const internal_notes = String(formData.get("internal_notes") ?? "").trim();
 
   if (!delivery_address) redirect("/deliveries?error=Delivery%20address%20is%20required");
+  if (!invoice_number) redirect("/deliveries?error=Invoice%20number%20is%20required");
   if (!["low", "normal", "high", "urgent"].includes(priority)) redirect("/deliveries?error=Invalid%20priority");
   if (scheduled_from && scheduled_to && scheduled_to < scheduled_from) redirect("/deliveries?error=End%20time%20must%20be%20after%20start%20time");
 
+  let customer_name = entered_customer_name;
   if (customer_id) {
-    const { data } = await supabase.from("customers").select("id").eq("id", customer_id).maybeSingle();
+    const { data } = await supabase.from("customers").select("id,customer_name").eq("id", customer_id).maybeSingle();
     if (!data) redirect("/deliveries?error=Selected%20customer%20was%20not%20found");
+    customer_name = data.customer_name;
   }
+  if (!customer_name) redirect("/deliveries?error=Customer%20name%20is%20required");
   if (assigned_driver_id) {
     const { data } = await supabase.from("drivers").select("id").eq("id", assigned_driver_id).eq("is_active", true).maybeSingle();
     if (!data) redirect("/deliveries?error=Selected%20driver%20is%20not%20active");
@@ -231,7 +237,7 @@ export async function createDelivery(formData: FormData) {
   const delivery_number = "AGD-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-" + randomUUID().slice(0, 6).toUpperCase();
   const status = assigned_driver_id ? "assigned" : "pending";
   const { data: delivery, error } = await supabase.from("deliveries").insert({
-    delivery_number, customer_id, assigned_driver_id, vehicle_id, status,
+    delivery_number, customer_id, customer_name, invoice_number, assigned_driver_id, vehicle_id, status,
     priority, delivery_address, area: area || null, city,
     scheduled_date, scheduled_from, scheduled_to,
     customer_phone: customer_phone || null,
