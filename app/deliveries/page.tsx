@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createDelivery, updateDeliveryStatus, signOut } from "@/app/actions";
+import { createDelivery, updateDeliveryStatus, updateDeliveryAssignment, signOut } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +22,8 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
   const [deliveryResult, customerResult, driverResult, vehicleResult, eventResult, params] = await Promise.all([
     supabase.from("deliveries").select("id, delivery_number, customer_id, assigned_driver_id, vehicle_id, status, priority, delivery_address, area, city, scheduled_date, scheduled_from, scheduled_to, customer_phone, reference_number, delivered_at, created_at").order("created_at", { ascending: false }).limit(200),
     supabase.from("customers").select("id, customer_name, company_name, phone, address, area, city").order("customer_name"),
-    supabase.from("drivers").select("id, full_name, employee_code, is_active, is_on_duty").eq("is_active", true).order("full_name"),
-    supabase.from("vehicles").select("id, registration_number, make, model, is_active").eq("is_active", true).order("registration_number"),
+    supabase.from("drivers").select("id, full_name, employee_code, is_active, is_on_duty").order("full_name"),
+    supabase.from("vehicles").select("id, registration_number, make, model, is_active").order("registration_number"),
     supabase.from("delivery_events").select("id, delivery_id, event_type, old_status, new_status, notes, occurred_at").order("occurred_at", { ascending: false }).limit(300),
     searchParams,
   ]);
@@ -31,6 +31,8 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
   const customers = customerResult.data ?? [];
   const drivers = driverResult.data ?? [];
   const vehicles = vehicleResult.data ?? [];
+  const activeDrivers = drivers.filter((item) => item.is_active);
+  const activeVehicles = vehicles.filter((item) => item.is_active);
   const events = eventResult.data ?? [];
   const customerMap = new Map(customers.map((item) => [item.id, item]));
   const driverMap = new Map(drivers.map((item) => [item.id, item]));
@@ -70,9 +72,9 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                 <label htmlFor="city">City / Emirate</label><input id="city" name="city" defaultValue="Dubai" maxLength={100} />
                 <label htmlFor="customer_phone">Customer contact number</label><input id="customer_phone" name="customer_phone" type="tel" maxLength={30} placeholder="+971..." />
                 <label htmlFor="assigned_driver_id">Assign driver</label>
-                <select id="assigned_driver_id" name="assigned_driver_id" defaultValue=""><option value="">Unassigned</option>{drivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.full_name}{driver.employee_code ? " · " + driver.employee_code : ""}{driver.is_on_duty ? " · ON DUTY" : ""}</option>)}</select>
+                <select id="assigned_driver_id" name="assigned_driver_id" defaultValue=""><option value="">Unassigned</option>{activeDrivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.full_name}{driver.employee_code ? " · " + driver.employee_code : ""}{driver.is_on_duty ? " · ON DUTY" : ""}</option>)}</select>
                 <label htmlFor="vehicle_id">Assign vehicle</label>
-                <select id="vehicle_id" name="vehicle_id" defaultValue=""><option value="">No vehicle selected</option>{vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.registration_number} {[vehicle.make, vehicle.model].filter(Boolean).join(" ")}</option>)}</select>
+                <select id="vehicle_id" name="vehicle_id" defaultValue=""><option value="">No vehicle selected</option>{activeVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.registration_number} {[vehicle.make, vehicle.model].filter(Boolean).join(" ")}</option>)}</select>
                 <label htmlFor="scheduled_date">Scheduled date</label><input id="scheduled_date" name="scheduled_date" type="date" />
                 <div className="time-pair"><div><label htmlFor="scheduled_from">From</label><input id="scheduled_from" name="scheduled_from" type="time" /></div><div><label htmlFor="scheduled_to">To</label><input id="scheduled_to" name="scheduled_to" type="time" /></div></div>
                 <label htmlFor="priority">Priority</label><select id="priority" name="priority" defaultValue="normal"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select>
@@ -96,6 +98,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                     <div className="delivery-address"><strong>{customer?.customer_name || "Customer not linked"}</strong><span>{delivery.delivery_address}</span><small>{[delivery.area, delivery.city].filter(Boolean).join(", ")}</small></div>
                     <div className="delivery-meta"><span>Driver <b>{driver?.full_name || "Unassigned"}</b></span><span>Vehicle <b>{vehicle?.registration_number || "—"}</b></span><span>Priority <b className={delivery.priority === "urgent" ? "priority-urgent" : ""}>{delivery.priority.toUpperCase()}</b></span></div>
                     <div className="delivery-last-event">{latestEvent ? "Last update · " + latestEvent.event_type.replaceAll("_", " ") + " · " + new Date(latestEvent.occurred_at).toLocaleString("en-AE") : "No activity history"}</div>
+                    <form action={updateDeliveryAssignment} className="assignment-update-form"><input type="hidden" name="delivery_id" value={delivery.id} /><label>Driver<select name="assigned_driver_id" defaultValue={delivery.assigned_driver_id ?? ""}><option value="">Unassigned</option>{activeDrivers.map((item) => <option key={item.id} value={item.id}>{item.full_name}{item.employee_code ? " · " + item.employee_code : ""}</option>)}</select></label><label>Vehicle<select name="vehicle_id" defaultValue={delivery.vehicle_id ?? ""}><option value="">No vehicle</option>{activeVehicles.map((item) => <option key={item.id} value={item.id}>{item.registration_number}</option>)}</select></label><button type="submit">Save assignment</button></form>
                     <form action={updateDeliveryStatus} className="status-update-form"><input type="hidden" name="delivery_id" value={delivery.id} /><select name="status" defaultValue={delivery.status} aria-label={"Update status for " + delivery.delivery_number}>{statusOptions.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select><input name="status_notes" aria-label="Status note" maxLength={500} placeholder="Optional status note" /><button type="submit">Update status</button></form>
                   </article>;
                 })}</div>}
