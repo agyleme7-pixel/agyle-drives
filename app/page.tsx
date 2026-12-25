@@ -1,44 +1,55 @@
-const stats = [
-  { label: "Today's Deliveries", value: "—", note: "Live data will appear after setup", icon: "↗" },
-  { label: "Active Drivers", value: "—", note: "Driver accounts not connected", icon: "◎" },
-  { label: "Vehicles on Duty", value: "—", note: "Fleet records not added", icon: "▣" },
-  { label: "Pending Deliveries", value: "—", note: "Awaiting delivery data", icon: "◷" },
-];
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "@/app/actions";
 
-const steps = [
-  ["01", "Connect Supabase", "Configure secure database access and authentication."],
-  ["02", "Set up operations", "Add drivers, vehicles, delivery areas and user roles."],
-  ["03", "Build driver app", "Create the Flutter app with offline delivery updates."],
-  ["04", "Enable live tracking", "Track GPS only while a driver is on delivery duty."],
-];
+export const dynamic = "force-dynamic";
 
-export default function Home() {
+async function getCount(client: Awaited<ReturnType<typeof createClient>>, table: "deliveries" | "drivers" | "vehicles") {
+  const { count, error } = await client.from(table).select("*", { count: "exact", head: true });
+  return error ? 0 : (count ?? 0);
+}
+
+export default async function Home() {
+  const supabase = await createClient();
+  const { data: { claims }, error } = await supabase.auth.getClaims();
+  if (error || !claims?.sub) redirect("/login");
+  const appMetadata = claims.app_metadata as { role?: string } | undefined;
+  if (appMetadata?.role !== "admin") redirect("/unauthorized");
+
+  const [deliveries, drivers, vehicles, pendingResult, todayResult] = await Promise.all([
+    getCount(supabase, "deliveries"), getCount(supabase, "drivers"), getCount(supabase, "vehicles"),
+    supabase.from("deliveries").select("*", { count: "exact", head: true }).in("status", ["pending", "assigned"]),
+    supabase.from("deliveries").select("*", { count: "exact", head: true }).gte("created_at", new Date(new Date().setHours(0,0,0,0)).toISOString()),
+  ]);
+  const stats = [
+    { label: "Total Deliveries", value: deliveries.toLocaleString(), note: "All delivery records", icon: "↗" },
+    { label: "Registered Drivers", value: drivers.toLocaleString(), note: "Driver profiles", icon: "◎" },
+    { label: "Registered Vehicles", value: vehicles.toLocaleString(), note: "Fleet records", icon: "▣" },
+    { label: "Pending Deliveries", value: (pendingResult.count ?? 0).toLocaleString(), note: "Pending or assigned", icon: "◷" },
+  ];
   return (
-    <main className="shell">
-      <aside className="sidebar">
-        <div className="brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
-        <div className="nav-label">WORKSPACE</div>
-        <a className="nav-item active" href="/">▦ <span>Overview</span></a>
-        <div className="nav-item muted">⇢ <span>Deliveries</span><small>SOON</small></div>
-        <div className="nav-item muted">♙ <span>Drivers</span><small>SOON</small></div>
-        <div className="nav-item muted">▣ <span>Vehicles</span><small>SOON</small></div>
-        <div className="nav-item muted">⌖ <span>Live Tracking</span><small>SOON</small></div>
-        <div className="sidebar-bottom"><div className="status-dot" /> <span>Project initialized</span><small>v0.1.0</small></div>
-      </aside>
-
-      <section className="main">
-        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-right"><span className="environment">DEVELOPMENT</span><div className="avatar">AG</div></div></header>
-        <div className="content">
-          <div className="welcome"><div><div className="eyebrow">AGYLE MIDDLE EAST · DUBAI, UAE</div><h1>Delivery operations</h1><p>One place to manage deliveries, drivers and your fleet.</p></div><div className="date-chip">INITIAL SETUP</div></div>
-          <div className="section-heading"><div><h2>Operations overview</h2><p>Live operational metrics will appear here once connected.</p></div><span className="live-label"><i /> SYSTEM READY FOR SETUP</span></div>
-          <div className="stats">{stats.map((item) => <article className="stat-card" key={item.label}><div className="stat-top"><span>{item.label}</span><b>{item.icon}</b></div><div className="stat-value">{item.value}</div><div className="stat-note">{item.note}</div></article>)}</div>
-          <div className="lower-grid">
-            <article className="panel setup-panel"><div className="panel-heading"><div><h2>Getting started</h2><p>Build your delivery platform in stages.</p></div><span className="progress-tag">0 / 4 COMPLETE</span></div><div className="steps">{steps.map(([number, title, description]) => <div className="step" key={number}><div className="step-number">{number}</div><div><h3>{title}</h3><p>{description}</p></div><span className="step-state">PENDING</span></div>)}</div></article>
-            <article className="panel system-panel"><div className="panel-heading"><div><h2>System status</h2><p>Project infrastructure</p></div></div><div className="system-row"><span>Web dashboard</span><b className="good">INITIALIZED</b></div><div className="system-row"><span>Supabase project</span><b className="good">CREATED</b></div><div className="system-row"><span>Database schema</span><b className="waiting">NOT CONFIGURED</b></div><div className="system-row"><span>Driver application</span><b className="waiting">PLANNED</b></div><div className="notice"><strong>Security first</strong><p>Only the Supabase publishable key belongs in browser environment variables. Never expose service-role or secret keys.</p></div></article>
-          </div>
-          <footer>© {new Date().getFullYear()} AGYLE MIDDLE EAST GENERAL TRADING LLC <span>AGYLE DRIVES · INTERNAL SYSTEM</span></footer>
-        </div>
-      </section>
-    </main>
+    <main className="shell"><aside className="sidebar">
+      <div className="brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
+      <div className="nav-label">WORKSPACE</div><a className="nav-item active" href="/">▦ <span>Overview</span></a>
+      <a className="nav-item" href="/deliveries">⇢ <span>Deliveries</span></a><a className="nav-item" href="/drivers">♙ <span>Drivers</span></a>
+      <a className="nav-item" href="/vehicles">▣ <span>Vehicles</span></a><a className="nav-item" href="/customers">♧ <span>Customers</span></a>
+      <div className="nav-item muted">⌖ <span>Live Tracking</span><small>PLANNED</small></div>
+      <div className="sidebar-bottom"><div className="status-dot" /> <span>Secure admin session</span><small>v0.2.0</small></div>
+    </aside><section className="main">
+      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-right"><span className="environment">ADMIN</span><div className="avatar">AG</div><form action={signOut}><button className="logout-button" type="submit">Sign out</button></form></div></header>
+      <div className="content"><div className="welcome"><div><div className="eyebrow">AGYLE MIDDLE EAST · DUBAI, UAE</div><h1>Delivery operations</h1><p>Manage deliveries, drivers, customers and your fleet.</p></div><div className="date-chip">ADMIN WORKSPACE</div></div>
+        <div className="section-heading"><div><h2>Operations overview</h2><p>Live counts from your AGYLE DRIVES database.</p></div><span className="live-label"><i /> CONNECTED TO SUPABASE</span></div>
+        <div className="stats">{stats.map((item) => <article className="stat-card" key={item.label}><div className="stat-top"><span>{item.label}</span><b>{item.icon}</b></div><div className="stat-value">{item.value}</div><div className="stat-note">{item.note}</div></article>)}</div>
+        <div className="lower-grid"><article className="panel setup-panel"><div className="panel-heading"><div><h2>Quick access</h2><p>Core administration modules</p></div><span className="progress-tag">ADMIN</span></div><div className="quick-links">
+          <a href="/deliveries"><span>⇢</span><div><b>Deliveries</b><small>View and manage delivery records</small></div><strong>→</strong></a>
+          <a href="/drivers"><span>♙</span><div><b>Drivers</b><small>Driver profiles and duty status</small></div><strong>→</strong></a>
+          <a href="/vehicles"><span>▣</span><div><b>Vehicles</b><small>Fleet and registration records</small></div><strong>→</strong></a>
+          <a href="/customers"><span>♧</span><div><b>Customers</b><small>Customer and delivery addresses</small></div><strong>→</strong></a>
+        </div></article><article className="panel system-panel"><div className="panel-heading"><div><h2>System status</h2><p>Project infrastructure</p></div></div>
+          <div className="system-row"><span>Web dashboard</span><b className="good">AUTHENTICATED</b></div><div className="system-row"><span>Supabase database</span><b className="good">CONNECTED</b></div>
+          <div className="system-row"><span>Database security</span><b className="good">RLS ENABLED</b></div><div className="system-row"><span>Today's new deliveries</span><b>{todayResult.count ?? 0}</b></div>
+          <div className="notice"><strong>GPS privacy</strong><p>Driver location tracking will be enabled only while the driver is on delivery duty.</p></div>
+        </article></div><footer>© {new Date().getFullYear()} AGYLE MIDDLE EAST GENERAL TRADING LLC <span>AGYLE DRIVES · INTERNAL SYSTEM</span></footer>
+      </div></section></main>
   );
 }
