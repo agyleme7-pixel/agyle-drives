@@ -73,7 +73,19 @@ export default function DriverOfflineManager() {
 
     let running = false;
     const refreshCount = async () => {
-      try { setQueued((await readQueue()).length); } catch { /* IndexedDB unavailable */ }
+      try {
+        const rows = await readQueue();
+        setQueued(rows.length);
+        for (const row of rows) {
+          const forms = Array.from(document.querySelectorAll<HTMLFormElement>(".driver-status-form, .driver-complete-form"));
+          const form = forms.find((candidate) => candidate.querySelector<HTMLInputElement>('input[name="delivery_id"]')?.value === row.deliveryId);
+          const badge = form?.closest(".driver-delivery-card")?.querySelector(".dashboard-status");
+          if (badge) {
+            badge.textContent = row.status.replace("_", " ");
+            badge.className = "dashboard-status status-" + row.status;
+          }
+        }
+      } catch { /* IndexedDB unavailable */ }
     };
     const syncQueue = async () => {
       if (!navigator.onLine || running) return;
