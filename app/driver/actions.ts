@@ -48,11 +48,11 @@ export async function findUnassignedDeliveryByInvoice(invoiceNumber: string) {
   const invoice = invoiceNumber.trim();
   if (!invoice) return { success: false as const, error: "Invoice number was not detected." };
 
-  const { data: rows, error: lookupError } = await supabase.rpc("driver_find_unassigned_delivery", {
+  const { data: rows, error: lookupError } = await (supabase as any).rpc("driver_find_unassigned_delivery", {
     p_invoice_number: invoice,
   });
   if (lookupError) return { success: false as const, error: lookupError.message };
-  const matches = (rows ?? []) as Array<{
+  const matches = (rows ?? []) as unknown as Array<{
     delivery_id: string;
     delivery_number: string;
     invoice_number: string;
@@ -84,7 +84,7 @@ export async function claimScannedDelivery(deliveryId: string) {
   }
   if (!deliveryId) return { success: false as const, error: "Invalid delivery." };
 
-  const { error: claimError } = await supabase.rpc("driver_claim_unassigned_delivery", {
+  const { error: claimError } = await (supabase as any).rpc("driver_claim_unassigned_delivery", {
     p_delivery_id: deliveryId,
   });
   if (claimError) return { success: false as const, error: claimError.message };
