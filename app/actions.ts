@@ -375,6 +375,7 @@ export async function updateDeliveryAssignment(formData: FormData) {
     const { data } = await supabase.from("drivers").select("id").eq("id", assigned_driver_id).eq("is_active", true).maybeSingle();
     if (!data) redirect("/deliveries?error=Selected%20driver%20is%20not%20active");
   }
+  if (google_maps_url && !isValidGoogleMapsUrl(google_maps_url)) redirect("/deliveries?error=Enter%20a%20valid%20Google%20Maps%20link");
   if (vehicle_id) {
     const { data } = await supabase.from("vehicles").select("id").eq("id", vehicle_id).eq("is_active", true).maybeSingle();
     if (!data) redirect("/deliveries?error=Selected%20vehicle%20is%20not%20active");
