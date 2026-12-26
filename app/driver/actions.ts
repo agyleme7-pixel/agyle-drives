@@ -35,3 +35,61 @@ export async function updateMyDeliveryStatus(formData: FormData) {
   revalidatePath("/");
   redirect("/driver?success=Delivery%20status%20updated");
 }
+
+
+export async function findUnassignedDeliveryByInvoice(invoiceNumber: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const appMetadata = claims?.app_metadata as { role?: string } | undefined;
+  if (error || !claims?.sub || appMetadata?.role !== "driver") {
+    return { success: false as const, error: "Please sign in with your driver account." };
+  }
+  const invoice = invoiceNumber.trim();
+  if (!invoice) return { success: false as const, error: "Invoice number was not detected." };
+
+  const { data: rows, error: lookupError } = await supabase.rpc("driver_find_unassigned_delivery", {
+    p_invoice_number: invoice,
+  });
+  if (lookupError) return { success: false as const, error: lookupError.message };
+  const matches = (rows ?? []) as Array<{
+    delivery_id: string;
+    delivery_number: string;
+    invoice_number: string;
+    customer_name: string | null;
+    customer_phone: string | null;
+    delivery_address: string;
+    area: string | null;
+    city: string;
+    latitude: number | null;
+    longitude: number | null;
+    status: string;
+  }>;
+  if (matches.length === 0) {
+    return { success: false as const, error: "No unassigned delivery was found for this invoice." };
+  }
+  if (matches.length > 1) {
+    return { success: false as const, error: "More than one unassigned delivery has this invoice number. Please contact Admin." };
+  }
+  return { success: true as const, delivery: matches[0] };
+}
+
+export async function claimScannedDelivery(deliveryId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const appMetadata = claims?.app_metadata as { role?: string } | undefined;
+  if (error || !claims?.sub || appMetadata?.role !== "driver") {
+    return { success: false as const, error: "Please sign in with your driver account." };
+  }
+  if (!deliveryId) return { success: false as const, error: "Invalid delivery." };
+
+  const { error: claimError } = await supabase.rpc("driver_claim_unassigned_delivery", {
+    p_delivery_id: deliveryId,
+  });
+  if (claimError) return { success: false as const, error: claimError.message };
+  revalidatePath("/driver");
+  revalidatePath("/deliveries");
+  revalidatePath("/");
+  return { success: true as const };
+}
