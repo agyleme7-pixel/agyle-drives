@@ -77,7 +77,8 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                 <label htmlFor="area">Area</label><input id="area" name="area" maxLength={100} placeholder="e.g. Al Qusais Industrial Area" />
                 <label htmlFor="city">City / Emirate</label><input id="city" name="city" defaultValue="Dubai" maxLength={100} />
                 <label htmlFor="customer_phone">Customer contact number</label><input id="customer_phone" name="customer_phone" type="tel" maxLength={30} placeholder="+971..." />
-                <label htmlFor="google_maps_url">Google Maps link (required only if customer has no saved map location and a driver is assigned)</label><input id="google_maps_url" name="google_maps_url" type="url" maxLength={2000} placeholder="Paste Google Maps share link" />\n                <label htmlFor="assigned_driver_id">Assign driver</label>
+                <label htmlFor="google_maps_url">Google Maps link (required only if customer has no saved map location and a driver is assigned)</label><input id="google_maps_url" name="google_maps_url" type="url" maxLength={2000} placeholder="Paste Google Maps share link" />
+                <label htmlFor="assigned_driver_id">Assign driver</label>
                 <select id="assigned_driver_id" name="assigned_driver_id" defaultValue=""><option value="">Unassigned</option>{activeDrivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.full_name}{driver.employee_code ? " · " + driver.employee_code : ""}{driver.is_on_duty ? " · ON DUTY" : ""}</option>)}</select>
                 <label htmlFor="vehicle_id">Assign vehicle</label>
                 <select id="vehicle_id" name="vehicle_id" defaultValue=""><option value="">No vehicle selected</option>{activeVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.registration_number} {[vehicle.make, vehicle.model].filter(Boolean).join(" ")}</option>)}</select>
