@@ -48,7 +48,14 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
       streamRef.current = stream;
       stopped.current = false;
       setScanning(true);
-      if (!videoRef.current) return;
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      if (!videoRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        setScanning(false);
+        setMessage("Camera preview could not be opened. Please try again.");
+        return;
+      }
       videoRef.current.srcObject = stream;
       await videoRef.current.play();
       const scan = async () => {
@@ -94,7 +101,17 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
       <div><strong>Invoice QR Scanner</strong><small>Scan an invoice to find the matching delivery assigned to you.</small></div>
       <button type="button" onClick={scanning ? stop : start}>{scanning ? "Stop scan" : "Scan invoice"}</button>
     </div>
-    {scanning && <video ref={videoRef} className="invoice-qr-video" playsInline muted />}
+    {scanning && <div className="driver-camera-overlay" role="dialog" aria-modal="true" aria-label="Invoice QR camera scanner">
+      <div className="driver-camera-topbar">
+        <div><strong>Scan invoice QR</strong><small>Point the camera at the invoice QR code</small></div>
+        <button type="button" onClick={stop} aria-label="Close camera">✕ Close</button>
+      </div>
+      <div className="driver-camera-viewfinder">
+        <video ref={videoRef} className="driver-camera-video" playsInline muted autoPlay />
+        <div className="driver-camera-frame" aria-hidden="true"><span /></div>
+      </div>
+      <p className="driver-camera-instruction">Keep the QR code inside the frame. Scanning happens automatically.</p>
+    </div>}
     {message && <p className="invoice-qr-message" role="status">{message}</p>}
     {scanned && <div className="driver-scanned-invoice">
       <div><small>SCANNED INVOICE</small><strong>{scanned.invoice || "Invoice number not detected"}</strong></div>
