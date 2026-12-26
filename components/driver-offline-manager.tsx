@@ -68,7 +68,14 @@ export default function DriverOfflineManager() {
   useEffect(() => {
     setOnline(navigator.onLine);
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/driver-sw.js").catch(() => setMessage("Offline app setup could not start. Please reload while online."));
+      navigator.serviceWorker.register("/driver-sw.js").then(() => {
+        if (!navigator.serviceWorker.controller && sessionStorage.getItem("agyle-driver-sw-reloaded") !== "1") {
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            sessionStorage.setItem("agyle-driver-sw-reloaded", "1");
+            window.location.reload();
+          }, { once: true });
+        }
+      }).catch(() => setMessage("Offline app setup could not start. Please reload while online."));
     }
 
     let running = false;
