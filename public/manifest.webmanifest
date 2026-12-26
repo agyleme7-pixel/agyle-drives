@@ -1,0 +1,10 @@
+{
+  "name": "AGYLE DRIVES",
+  "short_name": "AGYLE DRIVES",
+  "description": "AGYLE driver delivery workspace",
+  "start_url": "/driver",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f9f7",
+  "theme_color": "#176b50"
+}
