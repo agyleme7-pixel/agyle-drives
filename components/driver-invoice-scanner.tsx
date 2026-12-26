@@ -3,25 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { parseInvoiceQr } from "@/components/invoice-qr-scanner";
-import { claimScannedDelivery, findUnassignedDeliveryByInvoice } from "@/app/driver/actions";
+import { canCreateDeliveryFromInvoice, createDeliveryFromScannedInvoice } from "@/app/driver/actions";
 
 type AssignedDelivery = {
   id: string;
   delivery_number: string;
   invoice_number: string | null;
-  customer_name: string | null;
-  customer_phone: string | null;
-  delivery_address: string;
-  area: string | null;
-  city: string;
-  latitude: number | null;
-  longitude: number | null;
-  status: string;
-};
-type ClaimableDelivery = {
-  delivery_id: string;
-  delivery_number: string;
-  invoice_number: string;
   customer_name: string | null;
   customer_phone: string | null;
   delivery_address: string;
@@ -42,7 +29,7 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
   const [scanning, setScanning] = useState(false);
   const [message, setMessage] = useState("");
   const [scanned, setScanned] = useState<ReturnType<typeof parseInvoiceQr> | null>(null);
-  const [unassigned, setUnassigned] = useState<ClaimableDelivery | null>(null);
+  const [canAccept, setCanAccept] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const stop = () => {
@@ -55,14 +42,14 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
   const resetScan = (notice = "") => {
     stop();
     setScanned(null);
-    setUnassigned(null);
+    setCanAccept(false);
     setMessage(notice);
   };
 
   const start = async () => {
     setMessage("");
     setScanned(null);
-    setUnassigned(null);
+    setCanAccept(false);
     if (!( "BarcodeDetector" in window)) {
       setMessage("QR scanning is not supported by this browser. Please use an updated Chrome browser.");
       return;
@@ -105,10 +92,14 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
               return;
             }
             setMessage("Checking whether this invoice is available to deliver…");
-            const lookup = await findUnassignedDeliveryByInvoice(result.invoice);
-            if (lookup.success) {
-              setUnassigned(lookup.delivery);
-              setMessage("Unassigned invoice found. Accept it or ignore it.");
+            if (!result.customer || !result.amount) {
+              setMessage("QR must contain invoice number, customer name and total amount. Please contact Admin.");
+              return;
+            }
+            const lookup = await canCreateDeliveryFromInvoice(result.invoice);
+            if (lookup.success && lookup.canCreate) {
+              setCanAccept(true);
+              setMessage("Invoice is not assigned. You can accept this delivery or ignore it.");
             } else {
               setMessage(lookup.error);
             }
@@ -132,7 +123,7 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
   const matched = scanned?.invoice
     ? deliveries.find((delivery) => (delivery.invoice_number || "").trim().toLowerCase() === scanned.invoice!.trim().toLowerCase())
     : undefined;
-  const activeDelivery = matched || unassigned;
+  const activeDelivery = matched;
   const destination = activeDelivery
     ? activeDelivery.latitude !== null && activeDelivery.longitude !== null
       ? activeDelivery.latitude + "," + activeDelivery.longitude
@@ -143,18 +134,22 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
     : "";
 
   const acceptDelivery = async () => {
-    if (!unassigned || busy) return;
+    if (!scanned?.invoice || !scanned.customer || !scanned.amount || !canAccept || busy) return;
     setBusy(true);
-    setMessage("Adding this delivery to your list…");
-    const result = await claimScannedDelivery(unassigned.delivery_id);
+    setMessage("Creating delivery and assigning it to you…");
+    const result = await createDeliveryFromScannedInvoice({
+      invoiceNumber: scanned.invoice,
+      customerName: scanned.customer,
+      totalAmount: scanned.amount,
+    });
     setBusy(false);
     if (!result.success) {
       setMessage(result.error);
-      setUnassigned(null);
+      setCanAccept(false);
       return;
     }
-    setMessage("Delivery added to your list successfully.");
-    setUnassigned(null);
+    setMessage("Delivery created and assigned to you. Admin can now complete the remaining details.");
+    setCanAccept(false);
     router.refresh();
   };
 
@@ -189,21 +184,20 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
           <span className={"dashboard-status status-" + matched.status}>{matched.status.replace("_", " ")}</span>
           <a className="map-navigation-link start-drive-link" href={mapsUrl} target="_blank" rel="noreferrer">Find customer location · Start Drive ↗</a>
         </div>
-      </> : unassigned ? <>
+      </> : canAccept ? <>
         <div className="driver-scanned-match">
-          <small>UNASSIGNED DELIVERY AVAILABLE</small>
-          <strong>{unassigned.customer_name || "Customer"}</strong>
-          <span>{unassigned.delivery_number} · Invoice {unassigned.invoice_number}</span>
-          <span>{unassigned.customer_phone || "No phone number"}</span>
-          <span>{unassigned.delivery_address}{[unassigned.area, unassigned.city].filter(Boolean).length ? " · " + [unassigned.area, unassigned.city].filter(Boolean).join(", ") : ""}</span>
-          <a className="map-navigation-link start-drive-link" href={mapsUrl} target="_blank" rel="noreferrer">View customer location · Google Maps ↗</a>
+          <small>NEW DELIVERY · NOT YET IN ADMIN LIST</small>
+          <strong>{scanned.customer}</strong>
+          <span>Invoice {scanned.invoice}</span>
+          <span>Total amount: AED {scanned.amount}</span>
+          <span>Address and contact details will be completed by Admin.</span>
         </div>
         <div className="driver-claim-actions">
           <button type="button" onClick={acceptDelivery} disabled={busy}>{busy ? "Please wait…" : "I'll deliver this item"}</button>
-          <button type="button" onClick={() => resetScan("Invoice ignored. You can scan another invoice.")} disabled={busy}>Ignore</button>
+          <button type="button" onClick={() => resetScan("Invoice ignored. No delivery was created.")} disabled={busy}>Ignore</button>
         </div>
       </> : null}
     </div>}
-    <small className="invoice-qr-hint">Only unassigned, pending invoices can be accepted. Once accepted, the delivery is assigned to your driver account and appears in My Deliveries.</small>
+    <small className="invoice-qr-hint">Scan an invoice QR containing invoice number, customer name and total amount. Admin can add the remaining delivery details after you accept.</small>
   </section>;
 }
