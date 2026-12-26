@@ -20,11 +20,13 @@ import android.graphics.Bitmap;
 public class MainActivity extends Activity {
     private static final int LOCATION_PERMISSION = 701;
     private static final int FILE_CHOOSER = 702;
+    private static final int CAMERA_PERMISSION = 703;
     private static final String APP_URL = "https://agyle-drives-agmea.vercel.app/login";
     private WebView webView;
     private GeolocationPermissions.Callback geoCallback;
     private String geoOrigin;
     private ValueCallback<Uri[]> fileCallback;
+    private android.webkit.PermissionRequest cameraRequest;
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -60,6 +62,33 @@ public class MainActivity extends Activity {
                     requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_PERMISSION);
                 }
             }
+            @Override public void onPermissionRequest(android.webkit.PermissionRequest request) {
+                runOnUiThread(() -> {
+                    Uri origin = Uri.parse(request.getOrigin().toString());
+                    String host = origin.getHost() == null ? "" : origin.getHost();
+                    if (!"https".equals(origin.getScheme()) || !host.equals("agyle-drives-agmea.vercel.app")) {
+                        request.deny();
+                        return;
+                    }
+                    boolean asksForVideo = false;
+                    for (String resource : request.getResources()) {
+                        if (android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) asksForVideo = true;
+                    }
+                    if (!asksForVideo) {
+                        request.deny();
+                        return;
+                    }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    } else {
+                        cameraRequest = request;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION);
+                    }
+                });
+            }
+            @Override public void onPermissionRequestCanceled(android.webkit.PermissionRequest request) {
+                if (cameraRequest == request) cameraRequest = null;
+            }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
@@ -86,6 +115,14 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == CAMERA_PERMISSION) {
+            if (cameraRequest != null) {
+                boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+                if (granted) cameraRequest.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                else cameraRequest.deny();
+                cameraRequest = null;
+            }
+        }
         if (requestCode == LOCATION_PERMISSION && geoCallback != null) {
             boolean granted = false;
             for (int r : results) if (r == PackageManager.PERMISSION_GRANTED) granted = true;
