@@ -303,3 +303,22 @@ html:has(.driver-fullscreen-app),body:has(.driver-fullscreen-app){height:100%;mi
 .invoice-qr-result{margin:0;padding:9px;border-radius:8px;background:#e8f5ec;color:#175c39;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
 .invoice-qr-message{margin:0;color:#81530f;font-size:11px;line-height:1.5}
 @media(max-width:600px){.invoice-qr-head{align-items:flex-start;flex-direction:column}.invoice-qr-head button{width:100%}}
+
+
+/* Driver invoice QR lookup */
+.driver-invoice-scanner{display:grid;gap:10px;padding:13px;margin:0 0 14px;border:1px solid #d8e5dc;border-radius:12px;background:#f8fbf9}
+.driver-invoice-scanner-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.driver-invoice-scanner-head>div{display:grid;gap:3px}
+.driver-invoice-scanner-head strong{font-size:13px;color:#183b2c}
+.driver-invoice-scanner-head small{font-size:10px;color:#64756b;line-height:1.4}
+.driver-invoice-scanner-head button{border:0;border-radius:8px;padding:10px 14px;background:#176b50;color:#fff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.driver-scanned-invoice{display:grid;gap:8px;padding:11px;background:#fff;border:1px solid #e1e9e3;border-radius:9px}
+.driver-scanned-invoice>div:first-child{display:grid;gap:3px}
+.driver-scanned-invoice small{font-size:9px;color:#63756a;font-weight:700;letter-spacing:.04em}
+.driver-scanned-invoice>div:first-child strong{font-size:14px;color:#183b2c;overflow-wrap:anywhere}
+.driver-scanned-invoice p{margin:0;font-size:11px;color:#47564c}
+.driver-scanned-match{display:grid;gap:6px;padding:10px;border-radius:8px;background:#eff7f1}
+.driver-scanned-match>strong{font-size:14px;color:#183b2c}
+.driver-scanned-match>span{font-size:11px;color:#405448;overflow-wrap:anywhere}
+.driver-scanned-match .start-drive-link{display:inline-flex;width:max-content;max-width:100%;margin-top:4px}
+@media(max-width:600px){.driver-invoice-scanner-head{align-items:flex-start;flex-direction:column}.driver-invoice-scanner-head button{width:100%}.driver-scanned-match .start-drive-link{width:100%;justify-content:center}}
