@@ -24,19 +24,28 @@ export function parseInvoiceQr(raw: string) {
       date = url.searchParams.get("date") || "";
     }
     if (!invoice) {
-      const lines = text.split(/[\r\n|;,]+/).map((part) => part.trim()).filter(Boolean);
-      invoice = lines.find((line) => /^(ACC[-/]|INV[-/]|SINV[-/])/i.test(line)) || "";
-      date = lines.find((line) => /^\d{4}-\d{2}-\d{2}$/.test(line)) || "";
-      if (invoice) {
-        const index = lines.indexOf(invoice);
-        customer = lines[index + 2] || "";
-        amount = lines[index + 3] || "";
+      // Agyle invoice QR payload may be line-separated OR space-separated:
+      // ACC-SINV-2026-05637 2026-12-25 Trendyol 17.0
+      const invoiceMatch = text.match(/ACC-SINV-[A-Z0-9-]+|(?:INV|SINV)[-/][A-Z0-9/-]+/i);
+      const dateMatch = text.match(/\b\d{4}-\d{2}-\d{2}\b|\b\d{2}[-/]\d{2}[-/]\d{4}\b/);
+      const amountMatch = text.match(/(?:AED\s*)?\d+(?:,\d{3})*(?:\.\d{1,2})?\s*$/i);
+      if (invoiceMatch) invoice = invoiceMatch[0];
+      if (dateMatch) date = dateMatch[0];
+      if (dateMatch && amountMatch) {
+        const dateEnd = dateMatch.index! + dateMatch[0].length;
+        const amountStart = amountMatch.index!;
+        customer = text.slice(dateEnd, amountStart).replace(/[|;,\r\n]+/g, " ").trim();
+      } else {
+        const lines = text.split(/[\r\n|;,]+/).map((part) => part.trim()).filter(Boolean);
+        if (invoice) {
+          const index = lines.findIndex((line) => line.includes(invoice));
+          if (!date) date = lines.find((line) => /^\d{4}-\d{2}-\d{2}$/.test(line)) || "";
+          if (!customer && index >= 0) customer = lines[index + 2] || "";
+          if (!amount && index >= 0) amount = lines[index + 3] || "";
+        }
       }
+      if (amountMatch && !amount) amount = amountMatch[0];
     }
-  }
-  if (!invoice) {
-    const match = text.match(/(?:invoice(?:\s*(?:number|no|#))?\s*[:=]?\s*)([A-Z0-9][A-Z0-9/-]{5,})/i);
-    if (match) invoice = match[1];
   }
   amount = amount.replace(/[^\d.]/g, "");
   return { invoice, customer, amount, date, raw: text };
