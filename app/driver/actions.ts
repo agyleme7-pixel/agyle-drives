@@ -37,6 +37,30 @@ export async function updateMyDeliveryStatus(formData: FormData) {
 }
 
 
+export async function completeMyDeliveryFromScannedInvoice(deliveryId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const appMetadata = claims?.app_metadata as { role?: string } | undefined;
+  if (error || !claims?.sub || appMetadata?.role !== "driver") {
+    return { success: false as const, error: "Please sign in with your driver account." };
+  }
+  const id = deliveryId.trim();
+  if (!id) return { success: false as const, error: "Delivery record was not found." };
+  const { data: completed, error: completeError } = await (supabase as any).rpc("driver_update_delivery_status", {
+    p_delivery_id: id,
+    p_next_status: "delivered",
+    p_notes: "Completed by driver after scanning invoice QR",
+  });
+  if (completeError) return { success: false as const, error: completeError.message };
+  if (!completed) return { success: false as const, error: "Delivery could not be completed. Please contact Admin." };
+  revalidatePath("/driver");
+  revalidatePath("/deliveries");
+  revalidatePath("/");
+  return { success: true as const };
+}
+
+
 export async function canCreateDeliveryFromInvoice(invoiceNumber: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
