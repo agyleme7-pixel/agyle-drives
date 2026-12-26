@@ -260,7 +260,6 @@ export async function createDelivery(formData: FormData) {
   }
   if (!customer_name) redirect("/deliveries?error=Customer%20name%20is%20required");
   if (!delivery_address) redirect("/deliveries?error=Add%20a%20delivery%20address%20to%20the%20saved%20customer%20first");
-  if (google_maps_url && !isValidGoogleMapsUrl(google_maps_url)) redirect("/deliveries?error=Enter%20a%20valid%20Google%20Maps%20link");
   if (!city) city = "Dubai";
   if (assigned_driver_id) {
     const { data } = await supabase.from("drivers").select("id").eq("id", assigned_driver_id).eq("is_active", true).maybeSingle();
@@ -382,12 +381,17 @@ export async function updateDeliveryAssignment(formData: FormData) {
   }
 
   const { data: current, error: readError } = await supabase.from("deliveries")
-    .select("id,status,assigned_driver_id,vehicle_id,latitude,longitude,google_maps_url").eq("id", deliveryId).maybeSingle();
+    .select("id,status,assigned_driver_id,vehicle_id,customer_id,latitude,longitude,google_maps_url").eq("id", deliveryId).maybeSingle();
   if (readError || !current) redirect("/deliveries?error=Delivery%20record%20not%20found");
   if (["delivered", "failed", "cancelled"].includes(current.status)) {
     redirect("/deliveries?error=Completed%20or%20closed%20deliveries%20cannot%20be%20reassigned");
   }
-  if (assigned_driver_id && current.latitude === null && current.longitude === null && !google_maps_url && !current.google_maps_url) redirect("/deliveries?error=Google%20Maps%20link%20is%20required%20before%20assigning%20a%20driver%20when%20customer%20has%20no%20saved%20location");
+  let hasSavedCustomerLocation = false;
+  if (current.customer_id) {
+    const { data: savedCustomer } = await supabase.from("customers").select("latitude,longitude").eq("id", current.customer_id).maybeSingle();
+    hasSavedCustomerLocation = !!savedCustomer && savedCustomer.latitude !== null && savedCustomer.longitude !== null;
+  }
+  if (assigned_driver_id && !hasSavedCustomerLocation && !google_maps_url && !current.google_maps_url) redirect("/deliveries?error=Google%20Maps%20link%20is%20required%20before%20assigning%20a%20driver%20when%20customer%20has%20no%20saved%20location");
   if (current.assigned_driver_id === assigned_driver_id && current.vehicle_id === vehicle_id && (!google_maps_url || google_maps_url === current.google_maps_url)) {
     redirect("/deliveries?success=No%20assignment%20change%20was%20needed");
   }
