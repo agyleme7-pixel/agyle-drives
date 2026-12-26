@@ -340,3 +340,11 @@ html:has(.driver-fullscreen-app),body:has(.driver-fullscreen-app){height:100%;mi
 .driver-camera-frame span:before{bottom:-3px;left:-3px;border-width:0 0 4px 4px;border-bottom-left-radius:14px}
 .driver-camera-frame span:after{bottom:-3px;right:-3px;border-width:0 4px 4px 0;border-bottom-right-radius:14px}
 .driver-camera-instruction{flex:0 0 auto;margin:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));background:#101714;color:#e5eee8;text-align:center;font-size:12px;line-height:1.5}
+
+
+/* Accept or ignore an unassigned invoice after QR scan */
+.driver-claim-actions{display:flex;gap:9px;flex-wrap:wrap}
+.driver-claim-actions button{flex:1 1 150px;min-height:44px;border:0;border-radius:8px;padding:11px 14px;background:#176b50;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.driver-claim-actions button+button{background:#eef2ef;color:#425248;border:1px solid #d4ddd6}
+.driver-claim-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:420px){.driver-claim-actions{flex-direction:column}.driver-claim-actions button{width:100%}}
