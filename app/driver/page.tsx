@@ -34,7 +34,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
   }
 
   const { data: deliveryRows, error: deliveryError } = await supabase.from("deliveries")
-    .select("id,delivery_number,customer_name,invoice_number,delivery_address,area,city,customer_phone,scheduled_date,scheduled_from,scheduled_to,status,priority,delivery_notes,delivered_at,latitude,longitude")
+    .select("id,delivery_number,customer_name,invoice_number,delivery_address,area,city,customer_phone,scheduled_date,scheduled_from,scheduled_to,status,priority,delivery_notes,delivered_at,latitude,longitude,google_maps_url")
     .eq("assigned_driver_id", driver.id)
     .in("status", ["pending","assigned","picked_up","in_transit"])
     .order("scheduled_date", { ascending: true });
@@ -66,7 +66,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
               <div className="driver-delivery-card-head"><div><strong>STOP {index + 1} · {item.delivery_number}</strong><small>Invoice: {item.invoice_number || "—"}</small></div><span className={"dashboard-status status-" + item.status}>{statusLabel[item.status] || item.status}</span></div>
               <div className="driver-customer"><b>{item.customer_name || "Customer"}</b><span>{item.customer_phone || "No contact number"}</span></div>
               <div className="driver-address">{item.delivery_address}<small>{[item.area,item.city].filter(Boolean).join(", ")}</small></div>
-              <a className="map-navigation-link start-drive-link" href={"https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination) + "&travelmode=driving&dir_action=navigate"} target="_blank" rel="noreferrer">Start Drive · Open in Google Maps ↗</a>
+              <a className="map-navigation-link start-drive-link" href={item.google_maps_url || ("https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination) + "&travelmode=driving&dir_action=navigate")} target="_blank" rel="noreferrer">Start Drive · Open in Google Maps ↗</a>
               <div className="driver-schedule">{item.scheduled_date ? new Date(item.scheduled_date + "T00:00:00").toLocaleDateString("en-AE") : "Date not scheduled"}{item.scheduled_from ? " · " + item.scheduled_from.slice(0,5) : ""}{item.scheduled_to ? "–" + item.scheduled_to.slice(0,5) : ""}</div>
               {item.delivery_notes && <div className="driver-instructions"><b>Instructions</b><p>{item.delivery_notes}</p></div>}
               {(item.status === "picked_up" || item.status === "in_transit") && <form action={updateMyDeliveryStatus} className="driver-complete-form"><input type="hidden" name="delivery_id" value={item.id} /><input type="hidden" name="status" value="delivered" /><button type="submit">Complete Delivery ✓</button></form>}
