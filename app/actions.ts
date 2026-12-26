@@ -213,7 +213,7 @@ export async function createCustomer(formData: FormData) {
   redirect("/customers?success=" + encodeURIComponent(latitude !== null ? "Customer saved with map location" : "Customer saved. Add map coordinates if the address could not be located"));
 }
 
-const deliveryStatuses = ["pending", "assigned", "picked_up", "in_transit", "delivered", "failed", "cancelled", "rescheduled"] as const;
+function isValidGoogleMapsUrl(value: string) {\n  try {\n    const url = new URL(value);\n    return url.protocol === "https:" && (url.hostname === "maps.app.goo.gl" || url.hostname === "goo.gl" || url.hostname === "maps.google.com" || url.hostname === "google.com" || url.hostname.endsWith(".google.com"));\n  } catch { return false; }\n}\n\nconst deliveryStatuses = ["pending", "assigned", "picked_up", "in_transit", "delivered", "failed", "cancelled", "rescheduled"] as const;
 type DeliveryStatus = (typeof deliveryStatuses)[number];
 
 export async function createDelivery(formData: FormData) {
@@ -234,6 +234,7 @@ export async function createDelivery(formData: FormData) {
   const priority = String(formData.get("priority") ?? "normal");
   const delivery_notes = String(formData.get("delivery_notes") ?? "").trim();
   const internal_notes = String(formData.get("internal_notes") ?? "").trim();
+  const google_maps_url = String(formData.get("google_maps_url") ?? "").trim();
 
   if (!delivery_address && !customer_id) redirect("/deliveries?error=Delivery%20address%20or%20saved%20customer%20is%20required");
   if (!invoice_number) redirect("/deliveries?error=Invoice%20number%20is%20required");
@@ -252,6 +253,7 @@ export async function createDelivery(formData: FormData) {
   }
   if (!customer_name) redirect("/deliveries?error=Customer%20name%20is%20required");
   if (!delivery_address) redirect("/deliveries?error=Add%20a%20delivery%20address%20to%20the%20saved%20customer%20first");
+  if (google_maps_url && !isValidGoogleMapsUrl(google_maps_url)) redirect("/deliveries?error=Enter%20a%20valid%20Google%20Maps%20link");
   if (!city) city = "Dubai";
   if (assigned_driver_id) {
     const { data } = await supabase.from("drivers").select("id").eq("id", assigned_driver_id).eq("is_active", true).maybeSingle();
@@ -368,7 +370,7 @@ export async function updateDeliveryAssignment(formData: FormData) {
   }
 
   const { data: current, error: readError } = await supabase.from("deliveries")
-    .select("id,status,assigned_driver_id,vehicle_id").eq("id", deliveryId).maybeSingle();
+    .select("id,status,assigned_driver_id,vehicle_id,latitude,longitude,google_maps_url").eq("id", deliveryId).maybeSingle();
   if (readError || !current) redirect("/deliveries?error=Delivery%20record%20not%20found");
   if (["delivered", "failed", "cancelled"].includes(current.status)) {
     redirect("/deliveries?error=Completed%20or%20closed%20deliveries%20cannot%20be%20reassigned");
@@ -387,7 +389,7 @@ export async function updateDeliveryAssignment(formData: FormData) {
   const { error: eventError } = await supabase.from("delivery_events").insert({
     delivery_id: deliveryId, event_type: "assignment_changed",
     old_status: current.status, new_status: nextStatus,
-    notes: "Driver and vehicle assignment updated", actor_user_id: userId,
+    notes: google_maps_url ? "Driver and vehicle assignment updated; Google Maps link saved" : "Driver and vehicle assignment updated", actor_user_id: userId,
   });
   if (eventError) redirect("/deliveries?error=Assignment%20saved%20but%20activity%20log%20failed");
   revalidatePath("/deliveries");
