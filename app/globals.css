@@ -348,3 +348,7 @@ html:has(.driver-fullscreen-app),body:has(.driver-fullscreen-app){height:100%;mi
 .driver-claim-actions button+button{background:#eef2ef;color:#425248;border:1px solid #d4ddd6}
 .driver-claim-actions button:disabled{opacity:.55;cursor:wait}
 @media(max-width:420px){.driver-claim-actions{flex-direction:row}.driver-claim-actions button{width:auto}}
+
+/* Complete delivery from invoice QR scan */
+.driver-scan-complete-button{width:100%;min-height:38px;margin-top:7px;border:0;border-radius:7px;padding:9px 12px;background:#176b50;color:#fff;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.driver-scan-complete-button:disabled{opacity:.55;cursor:wait}
