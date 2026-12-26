@@ -5,6 +5,7 @@ import { updateMyDeliveryStatus } from "@/app/driver/actions";
 import DriverMapTracker from "@/components/driver-map-tracker";
 import DriverDeliveryMap from "@/components/driver-delivery-map";
 import DriverWorkspaceTabs from "@/components/driver-workspace-tabs";
+import DriverOfflineManager from "@/components/driver-offline-manager";
 
 export const dynamic = "force-dynamic";
 
@@ -107,6 +108,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
         <div className="brand driver-fullscreen-brand"><div className="brand-mark">A</div><div><strong>AGYLE</strong><span>DRIVES</span></div></div>
         <div className="driver-fullscreen-user"><span>{driver.full_name}</span><form action={signOut}><button type="submit" className="logout-button">Sign out</button></form></div>
       </header>
+      <DriverOfflineManager />
       <DriverWorkspaceTabs
         deliveryCount={deliveries.length}
         invoiceCount={invoiceCount}
