@@ -6,7 +6,7 @@ type DetectedCode = { rawValue?: string };
 type Detector = { detect: (source: HTMLVideoElement) => Promise<DetectedCode[]> };
 type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => Detector;
 
-function parseInvoiceQr(raw: string) {
+export function parseInvoiceQr(raw: string) {
   const text = raw.trim();
   let invoice = "", customer = "", amount = "", date = "";
   try {
