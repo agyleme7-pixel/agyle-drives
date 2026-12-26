@@ -16,6 +16,7 @@ type AssignedDelivery = {
   city: string;
   latitude: number | null;
   longitude: number | null;
+  google_maps_url?: string | null;
   status: string;
 };
 type Detector = { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>> };
@@ -130,7 +131,7 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
       : [activeDelivery.delivery_address, activeDelivery.area, activeDelivery.city, "United Arab Emirates"].filter(Boolean).join(", ")
     : "";
   const mapsUrl = activeDelivery
-    ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination) + "&travelmode=driving&dir_action=navigate"
+    ? activeDelivery.google_maps_url || ("https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination) + "&travelmode=driving&dir_action=navigate")
     : "";
 
   const completeScannedDelivery = async (delivery: AssignedDelivery) => {
