@@ -6,6 +6,7 @@ import DriverMapTracker from "@/components/driver-map-tracker";
 import DriverDeliveryMap from "@/components/driver-delivery-map";
 import DriverWorkspaceTabs from "@/components/driver-workspace-tabs";
 import DriverOfflineManager from "@/components/driver-offline-manager";
+import DriverInvoiceScanner from "@/components/driver-invoice-scanner";
 
 export const dynamic = "force-dynamic";
 
