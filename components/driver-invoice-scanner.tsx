@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { parseInvoiceQr } from "@/components/invoice-qr-scanner";
-import { canCreateDeliveryFromInvoice, createDeliveryFromScannedInvoice } from "@/app/driver/actions";
+import { canCreateDeliveryFromInvoice, createDeliveryFromScannedInvoice, completeMyDeliveryFromScannedInvoice } from "@/app/driver/actions";
 
 type AssignedDelivery = {
   id: string;
@@ -133,6 +133,22 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
     ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination) + "&travelmode=driving&dir_action=navigate"
     : "";
 
+  const completeScannedDelivery = async (delivery: AssignedDelivery) => {
+    if (busy || !window.confirm("Confirm that this delivery has been completed?")) return;
+    setBusy(true);
+    setMessage("Completing delivery…");
+    const result = await completeMyDeliveryFromScannedInvoice(delivery.id);
+    setBusy(false);
+    if (!result.success) {
+      setMessage(result.error);
+      return;
+    }
+    setScanned(null);
+    setCanAccept(false);
+    setMessage("Delivery completed successfully. Admin panel has been updated.");
+    router.refresh();
+  };
+
   const acceptDelivery = async () => {
     if (!scanned?.invoice || !scanned.customer || !scanned.amount || !canAccept || busy) return;
     setBusy(true);
@@ -183,6 +199,16 @@ export default function DriverInvoiceScanner({ deliveries }: { deliveries: Assig
           <span>{matched.delivery_address}{[matched.area, matched.city].filter(Boolean).length ? " · " + [matched.area, matched.city].filter(Boolean).join(", ") : ""}</span>
           <span className={"dashboard-status status-" + matched.status}>{matched.status.replace("_", " ")}</span>
           <a className="map-navigation-link start-drive-link" href={mapsUrl} target="_blank" rel="noreferrer">Find customer location · Start Drive ↗</a>
+          {["pending", "assigned", "picked_up", "in_transit"].includes(matched.status) && (
+            <button
+              type="button"
+              className="driver-scan-complete-button"
+              onClick={() => completeScannedDelivery(matched)}
+              disabled={busy}
+            >
+              {busy ? "Please wait…" : "Complete this delivery ✓"}
+            </button>
+          )}
         </div>
       </> : canAccept ? <>
         <div className="driver-scanned-match">
