@@ -45,6 +45,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
   const deliveriesContent = (
     <>
       <DriverMapTracker driverId={driver.id} deliveryId={deliveries[0]?.id ?? null} initialOnDuty={driver.is_on_duty} />
+      <DriverInvoiceScanner deliveries={deliveries} />
       <div className="driver-delivery-heading">
         <div><h2>My deliveries</h2><p>All active deliveries assigned to your driver account.</p></div>
         <span>{deliveries.length} ACTIVE</span>
