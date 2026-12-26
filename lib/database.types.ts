@@ -75,6 +75,7 @@ export type Database = {
           invoice_number: string | null
           latitude: number | null
           longitude: number | null
+          google_maps_url: string | null
           customer_phone: string | null
           delivered_at: string | null
           delivery_address: string
@@ -105,6 +106,7 @@ export type Database = {
           invoice_number?: string | null
           latitude?: number | null
           longitude?: number | null
+          google_maps_url?: string | null
           customer_phone?: string | null
           delivered_at?: string | null
           delivery_address: string
@@ -124,6 +126,7 @@ export type Database = {
           vehicle_id?: string | null
         }
         Update: {
+          google_maps_url?: string | null
           area?: string | null
           assigned_driver_id?: string | null
           city?: string
