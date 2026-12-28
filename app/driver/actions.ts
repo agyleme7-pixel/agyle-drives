@@ -4,6 +4,33 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+export async function updateMyDeliveryStatusFast(deliveryId: string, nextStatus: string, notes: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const appMetadata = claims?.app_metadata as { role?: string } | undefined;
+  if (error || !claims?.sub || appMetadata?.role !== "driver") {
+    return { success: false as const, error: "Please sign in again." };
+  }
+  const id = deliveryId.trim();
+  const status = nextStatus.trim();
+  const cleanNotes = notes.trim();
+  if (!id || !["picked_up", "in_transit", "delivered", "failed"].includes(status)) {
+    return { success: false as const, error: "Invalid delivery status." };
+  }
+  if (status === "failed" && !cleanNotes) {
+    return { success: false as const, error: "Please enter a reason for failed delivery." };
+  }
+  const { data: updated, error: updateError } = await supabase.rpc("driver_update_delivery_status", {
+    p_delivery_id: id, p_next_status: status, p_notes: cleanNotes || null,
+  });
+  if (updateError) return { success: false as const, error: updateError.message };
+  if (!updated) return { success: false as const, error: "Status was not changed. Please try again." };
+  revalidatePath("/deliveries");
+  revalidatePath("/");
+  return { success: true as const };
+}
+
 export async function updateMyDeliveryStatus(formData: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
